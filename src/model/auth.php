@@ -1,0 +1,204 @@
+<?php
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
+
+require_once __DIR__ . '/conecta.php';
+
+function is_logged_in()
+{
+    return !empty($_SESSION['user_id']);
+}
+
+function current_user_id()
+{
+    return !empty($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : null;
+}
+
+function current_user_name()
+{
+    return $_SESSION['user_name'] ?? null;
+}
+
+function current_user_email()
+{
+    return $_SESSION['user_email'] ?? null;
+}
+
+function get_user_roles()
+{
+    return $_SESSION['user_roles'] ?? [];
+}
+
+function require_auth()
+{
+    if (!is_logged_in()) {
+        header('Location: /ProjetoWeb/Main/ProjetoWeb/public/login.php');
+        exit;
+    }
+}
+
+function require_any_role(array $roles)
+{
+    require_auth();
+    foreach ($roles as $role) {
+        if (in_array($role, get_user_roles(), true)) {
+            return;
+        }
+    }
+    http_response_code(403);
+    exit('Acesso negado.');
+}
+
+function login_attempt($identifier, $password)
+{
+    $conn = require __DIR__ . '/conecta.php';
+    $stmt = $conn->prepare('SELECT id, nome, email, senha_hash FROM usuarios WHERE email = ? OR nome = ? LIMIT 1');
+    if (!$stmt) {
+        return false;
+    }
+    $stmt->bind_param('ss', $identifier, $identifier);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $user = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+    $conn->close();
+
+    if (!$user || !password_verify($password, $user['senha_hash'])) {
+        return false;
+    }
+
+    $roles = load_user_roles((int)$user['id']);
+    if (empty($roles)) {
+        return false;
+    }
+
+    do_login((int)$user['id'], $user['nome'], $roles, $user['email']);
+    return true;
+}
+
+function load_user_roles(int $userId): array
+{
+    $conn = require __DIR__ . '/conecta.php';
+    $stmt = $conn->prepare(
+        'SELECT r.nome FROM roles r
+         JOIN usuario_roles ur ON ur.role_id = r.id
+         WHERE ur.usuario_id = ?'
+    );
+    if (!$stmt) {
+        $conn->close();
+        return [];
+    }
+    $stmt->bind_param('i', $userId);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $roles = [];
+    while ($row = $result->fetch_assoc()) {
+        $roles[] = $row['nome'];
+    }
+    $stmt->close();
+    $conn->close();
+    return $roles;
+}
+
+function do_login(int $userId, string $username, array $roles, string $email)
+{
+    session_regenerate_id(true);
+    $_SESSION['user_id'] = $userId;
+    $_SESSION['user_name'] = $username;
+    $_SESSION['user_roles'] = $roles;
+    $_SESSION['user_email'] = $email;
+}
+
+function do_logout()
+{
+    $_SESSION = [];
+    if (ini_get('session.use_cookies')) {
+        $params = session_get_cookie_params();
+        setcookie(session_name(), '', time() - 42000,
+            $params['path'], $params['domain'], $params['secure'], $params['httponly']
+        );
+    }
+    session_destroy();
+}
+
+function register_user(string $nome, string $email, string $password, string $role): bool
+{
+    $conn = require __DIR__ . '/conecta.php';
+    $stmt = $conn->prepare('SELECT id FROM usuarios WHERE email = ? LIMIT 1');
+    if (!$stmt) {
+        return false;
+    }
+    $stmt->bind_param('s', $email);
+    $stmt->execute();
+    $existing = $stmt->get_result()->fetch_assoc();
+    $stmt->close();
+    if ($existing) {
+        $conn->close();
+        return false;
+    }
+    $senhaHash = password_hash($password, PASSWORD_DEFAULT);
+    $stmt = $conn->prepare('INSERT INTO usuarios (nome, email, senha_hash) VALUES (?, ?, ?)');
+    if (!$stmt) {
+        $conn->close();
+        return false;
+    }
+    $stmt->bind_param('sss', $nome, $email, $senhaHash);
+    if (!$stmt->execute()) {
+        $stmt->close();
+        $conn->close();
+        return false;
+    }
+    $userId = $conn->insert_id;
+    $stmt->close();
+
+    $roleId = ensure_role_exists($role, $conn);
+    if ($roleId === null) {
+        $conn->close();
+        return false;
+    }
+    $stmt = $conn->prepare('INSERT INTO usuario_roles (usuario_id, role_id) VALUES (?, ?)');
+    if (!$stmt) {
+        $conn->close();
+        return false;
+    }
+    $stmt->bind_param('ii', $userId, $roleId);
+    if (!$stmt->execute()) {
+        $stmt->close();
+        $conn->close();
+        return false;
+    }
+    $stmt->close();
+    $conn->close();
+    return true;
+}
+
+function ensure_role_exists(string $roleName, mysqli $conn): ?int
+{
+    $stmt = $conn->prepare('SELECT id FROM roles WHERE nome = ? LIMIT 1');
+    if (!$stmt) {
+        return null;
+    }
+    $stmt->bind_param('s', $roleName);
+    $stmt->execute();
+    $result = $stmt->get_result();
+    $role = $result ? $result->fetch_assoc() : null;
+    $stmt->close();
+    if ($role) {
+        return (int)$role['id'];
+    }
+    $stmt = $conn->prepare('INSERT INTO roles (nome, descricao) VALUES (?, ?)');
+    if (!$stmt) {
+        return null;
+    }
+    $descricao = ucfirst($roleName) . ' do marketplace';
+    $stmt->bind_param('ss', $roleName, $descricao);
+    if (!$stmt->execute()) {
+        $stmt->close();
+        return null;
+    }
+    $roleId = $stmt->insert_id;
+    $stmt->close();
+    return $roleId;
+}
+?>
