@@ -1,5 +1,7 @@
 /vendor/
 /config/.env
+ProjetoWeb/vendor/
+ProjetoWeb/config/.env
 .env
 *.log
 *.cache
