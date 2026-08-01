@@ -1,0 +1,5 @@
+Fornecedores terão a visão de um tipo e CRUD, que irá retornar para eles apenas os produtos cadastrados pela conta em que estão podendo editar, cadastrar e excluir.
+
+Clicando num botão específico vão poder ver uma lista de clientes com histórico de compra para aquele fornecedor de cada, podendo ter seu status atualizado, a compra do cliente também poderá ser excluída nessa tela.
+
+Na visão de um fornecedor, quando um produto é excluído, os clientes com pedidos ativos daquele produto, serão notificados por e-mail da exclusão de seu pedido e o motivo, na tela de histórico de clientes, em que irá ver seus pedidos, cada alteração de status irá ser notificada via e-mail ao cliente, cada aviso poderá ter uma observação escrita pelo fornecedor no momento da alteração.

@@ -1,0 +1,9 @@
+Cliente poderão ver as ofertas, comprar, ver histórico de tentativa de compras, favoritos etc
+
+Preencherão seus dados com nome, email, senha, endereço (editável e múltiplo)
+
+Na visão de um cliente, posso pesquisar o produto e clicar para comprar ele será redirecionado para uma página com as informações do produto em que irá poder adicionar ao carrinho, estando no carrinho poderá colocar "detalhes" por escrito em cada produto.
+
+Clicando em "contatar o fornecedor" no carrinho, o site irá enviar um "sinal" de que quer comprar tendo feito isso, o carrinho irá separar um sinal para cada fornecedor, agrupando produtos de cada fornecedor. 
+
+Esses sinais irão ser salvos no banco com as informações do usuário e endereço de entrega que o usuário irá preencher na página de informações mencionada antes, o banco irá criar um registro de cada sinal e enviar um e-mail para o e-mail cadastrado do fornecedor sendo recomendado uma resposta via e-mail do fornecedor, o cliente também poderá ver, sua lista de pedidos ativos contendo o status de cada produto

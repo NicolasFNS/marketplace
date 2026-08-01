@@ -1,0 +1,1 @@
+O login será feito normalmente, usando e-mail/nome de usuário e senha, o login poderá ser feito tanto por clientes quanto pelos fornecedores de produtos assim tendo visões diferentes, de fornecedor e de cliente.
