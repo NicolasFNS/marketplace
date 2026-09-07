@@ -22,8 +22,9 @@ C:\xampp\php\php.exe src/cli/create_admin.php
 
 ### 3. Acessar a aplicação
 
-- **Área administrativa**: http://localhost/ProjetoWeb/public/admin/view/index.php
-- **Loja pública**: http://localhost/ProjetoWeb/public/commerce/pages/index.html
+- **Área administrativa**: http://localhost/ProjetoWeb/public/admin/pages/index.php
+- **Loja pública**: http://localhost/ProjetoWeb/public/commerce/pages/index.php
+- **Endereços**: acessível por `/public/addresses/index.html` para compradores e vendedores
 - **Login**: http://localhost/ProjetoWeb/public/login.php
 
 ## 📂 Estrutura do Projeto

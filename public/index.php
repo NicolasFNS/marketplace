@@ -6,7 +6,7 @@ if (is_logged_in()) {
         header('Location: ./admin/pages/index.php');
         exit;
     }
-    header('Location: ./commerce/pages/index.html');
+    header('Location: ./commerce/pages/index.php');
     exit;
 }
 header('Location: ./login.php');

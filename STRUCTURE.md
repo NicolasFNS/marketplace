@@ -8,25 +8,30 @@ ProjetoWeb/
 │   ├── index.php                    # Router principal
 │   ├── login.php                    # Página de login/registro
 │   ├── logout.php                   # Logout
-│   ├── admin/                       # Painel administrativo (sem espaços)
-│   │   ├── images/
-│   │   │   └── products/            # Imagens de produtos
-│   │   ├── control/
-│   │   │   ├── SalvarProduto.php
-│   │   │   └── ExcluirProduto.php
-│   │   ├── model/
-│   │   │   └── ListarProduto.php
-│   │   └── view/
-│   │       └── index.php
+│   ├── admin/                       # Painel administrativo
+│   │   ├── assets/
+│   │   │   ├── css/index.css
+│   │   │   └── js/ProductCrud.js
+│   │   ├── controller/              # Operações de produto
+│   │   ├── images/products/         # Imagens dos produtos
+│   │   ├── model/ListarProduto.php  # API JSON autenticada
+│   │   └── pages/                   # Páginas PHP do painel
+│   ├── addresses/                   # Módulo compartilhado por buyer/seller
+│   │   ├── api/ManageAddresses.php
+│   │   ├── assets/
+│   │   │   ├── Addresses.js
+│   │   │   └── addresses.css
+│   │   └── index.html
+│   ├── api/csrf-token.php           # API compartilhada de CSRF
 │   └── commerce/                    # Loja pública
 │       ├── pages/
 │       │   ├── index.html
 │       │   └── product.html
 │       ├── css/
-│       ├── js/
 │       ├── images/
-│       └── php/
-│           └── produtos.php         # API pública de produtos
+│       └── view/                    # Scripts da loja
+│
+├── public/assets/css/crud.css      # Base visual compartilhada
 │
 ├── src/                             # Código-fonte (não acessível via HTTP)
 │   ├── model/
@@ -69,8 +74,9 @@ C:\xampp\php\php.exe src/cli/add_user.php "Nome" "email@domain" "senha" "role"
 ```
 
 ### Acessar aplicação:
-- **Admin**: http://localhost/ProjetoWeb/public/admin/view/index.php
-- **Loja**: http://localhost/ProjetoWeb/public/commerce/pages/index.html
+- **Admin**: http://localhost/ProjetoWeb/public/admin/pages/index.php
+- **Loja**: http://localhost/ProjetoWeb/public/commerce/pages/index.php
+- **Endereços**: http://localhost/ProjetoWeb/public/addresses/index.html
 - **Login**: http://localhost/ProjetoWeb/public/login.php
 
 ## 🔐 Roles Disponíveis

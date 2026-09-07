@@ -44,6 +44,7 @@
                 <button class="buscar">Buscar</button>
             </div>
             <span id="user-greeting" class="user-greeting" hidden></span>
+            <a id="user-addresses" class="user-addresses" href="../../addresses/index.html?context=commerce" hidden>📍 Meus Endereços</a>
             <a id="logout" class="logout" href="#" hidden>Logout</a>
         </nav>
         <section class="catalogo">

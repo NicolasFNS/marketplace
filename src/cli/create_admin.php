@@ -4,7 +4,7 @@ require_once __DIR__ . '/../model/auth.php';
 
 $adminUser = 'SHOP-Commerce';
 $adminPass = 'Frank-100';
-$db = require __DIR__ . '/../../model/conecta.php';
+$db = require __DIR__ . '/../model/conecta.php';
 
 // check if user already exists
 $stmt = $db->prepare('SELECT id FROM usuarios WHERE nome = ? LIMIT 1');
