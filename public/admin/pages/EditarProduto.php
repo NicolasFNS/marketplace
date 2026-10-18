@@ -2,6 +2,7 @@
 require_once __DIR__ . "/../../../src/model/conecta.php";
 require_once __DIR__ . "/../../../src/model/security.php";
 require_once __DIR__ . "/../../../src/model/auth.php";
+require_once __DIR__ . "/../../../src/model/product.php";
 
 require_any_role(['seller', 'admin']);
 
@@ -10,78 +11,23 @@ if ( $produto_id === false || $produto_id === null || $produto_id < 1 ) {
     die('ID do produto inválido.');
 }
 
-$userId = current_user_id();
-if ($userId === false || $userId === null) {
+if (current_user_id() === null) {
+    http_response_code(401);
     die('Usuário não autenticado.');
 }
-
-$userRoles = get_user_roles();
-
-$isAdmin = in_array('admin', $userRoles, true);
-
-//busca produto
-$stmt = $conn->prepare("SELECT id, fornecedor_id, nome, descricao, preco, estoque, status FROM produtos WHERE id = ?");
-if (!$stmt) {
-    die('Erro ao preparar consulta.');
+$isAdmin = in_array('admin', get_user_roles(), true);
+try {
+    $produto = product_find_for_owner($conn, $produto_id, $userId, $isAdmin);
+} catch (ProductOperationException $error) {
+    http_response_code($error->getHttpStatus());
+    die(htmlspecialchars($error->getMessage(), ENT_QUOTES, 'UTF-8'));
 }
-
-$stmt->bind_param('i', $produto_id);
-
-if (!$stmt->execute()) {
-    $stmt->close();
-    $conn->close();
-
-    die('Erro ao buscar produto.');
-}
-
-$result = $stmt->get_result();
-
-if ($result->num_rows === 0) {
-    $stmt->close();
-    $conn->close();
-
+if ($produto === null) {
+    http_response_code(404);
     die('Produto não encontrado.');
 }
 
-$produto = $result->fetch_assoc();
-
-$stmt->close();
-
-//verifica se o usuário tem permissão para editar o produto
-if ( !$isAdmin && (int)$produto['fornecedor_id'] !== (int)$userId ) {
-    $conn->close();
-
-    die('Você não tem permissão para editar este produto.');
-}
-
-//busca imagem
-$stmtImg = $conn->prepare("SELECT url FROM produto_imagens WHERE produto_id = ? ORDER BY ordem ASC LIMIT 1");
-
-if (!$stmtImg) {
-    $conn->close();
-
-    die('Erro ao buscar imagem.');
-}
-
-$stmtImg->bind_param('i',$produto_id);
-
-if (!$stmtImg->execute()) {
-    $stmtImg->close();
-    $conn->close();
-
-    die('Erro ao buscar imagem.');
-}
-
-$resultImg = $stmtImg->get_result();
-$imagem = null;
-
-if ($resultImg->num_rows > 0) {
-    $imagemRow = $resultImg->fetch_assoc();
-    $imagem = $imagemRow['url'];
-}
-
-$stmtImg->close();
-//gera i token de novo
+$imagem = $produto['imagem'];
 $csrf = generate_csrf_token();
 $conn->close();
 ?>

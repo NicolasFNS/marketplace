@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../../../src/model/auth.php';
+require_once __DIR__ . '/../../../src/model/address.php';
 require_once __DIR__ . '/../../../src/model/security.php';
 require_once __DIR__ . '/../../../src/model/conecta.php';
 
