@@ -1,5 +1,5 @@
---antes acabei fazendo o código setar tudo como principal
---para corrigir, mantém somente o endereço mais antigo como principal em cada usuário
+# antes acabei fazendo o código setar tudo como principal
+# para corrigir, mantém somente o endereço mais antigo como principal em cada usuário
 USE marketplace;
 
 UPDATE enderecos

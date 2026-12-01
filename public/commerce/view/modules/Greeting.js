@@ -22,7 +22,6 @@ async function carregarUsuarioAtual() {
             userName.textContent = session.userName;
             saudacao.appendChild(userName);
             saudacao.hidden = false;
-            logout.href = session.logoutUrl;
             logout.hidden = false;
             addresses.hidden = false;
             return;

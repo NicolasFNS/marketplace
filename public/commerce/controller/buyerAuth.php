@@ -10,7 +10,6 @@ if ($auth !== true || !isset($_GET['auth']) || $_GET['auth'] !== '1') {
         'isLoggedIn' => false,
         'userName' => null,
         'userEmail' => null,
-        'logoutUrl' => null,
         'error' => 'Parâmetro auth inválido.'
     ]);
     exit;
@@ -27,7 +26,6 @@ if (!$isLoggedIn || !$hasBuyerRole) {
         'isLoggedIn' => false,
         'userName' => null,
         'userEmail' => null,
-        'logoutUrl' => null,
         'error' => 'Usuário não autenticado como comprador.'
     ]);
     exit;
@@ -40,6 +38,5 @@ echo json_encode([
     'isLoggedIn' => true,
     'userName' => current_user_name(),
     'userEmail' => current_user_email(),
-    'logoutUrl' => $basePublicUrl . '/logout.php',
 ]);
 

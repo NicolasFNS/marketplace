@@ -1,0 +1,12 @@
+.git
+vendor
+.env
+config/.env
+logs/*.log
+*.mwb
+*.mwb.bak
+/vendor/
+ProjetoWeb/vendor/
+ProjetoWeb/config/.env
+*.log
+*.cache

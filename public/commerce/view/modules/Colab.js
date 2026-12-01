@@ -11,9 +11,9 @@ const colabs = [
         imagem: "../images/logos/tiao.png"
     },
     {
-        nome: "Moldsoft Tecnologia",
+        nome: "Tecnologia",
         descricao: "Acessoria e tecnologia.",
-        imagem: "../images/logos/logo-moldsoft-site-b.png"
+        imagem: "../images/logos/tec.png"
     }
 ];
 

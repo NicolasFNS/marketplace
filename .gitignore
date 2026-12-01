@@ -1,8 +1,13 @@
 /vendor/
+/logs/
 /config/.env
 ProjetoWeb/vendor/
 ProjetoWeb/config/.env
 .env
+.env.*
+!.env.example
+config/.env.*
+!config/.env.example
 *.log
 *.cache
 .DS_Store
