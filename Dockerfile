@@ -26,4 +26,7 @@ RUN composer install \
     --no-progress \
     --optimize-autoloader
 
+COPY public/ public/
+COPY src/ src/
+
 COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
