@@ -4,11 +4,38 @@ require __DIR__ . '/../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../../');
 $dotenv->safeLoad();
 
+$dbHost = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? '');
+$dbUser = getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? '');
+$dbPass = getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? '');
+$dbName = getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? '');
+$dbPort = getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? '3306');
+
+$missing = array_filter([
+    'DB_HOST' => $dbHost,
+    'DB_USER' => $dbUser,
+    'DB_NAME' => $dbName,
+], static fn (string $value): bool => $value === '');
+
+if ($missing !== []) {
+    throw new RuntimeException(
+        'Variáveis de ambiente ausentes: ' . implode(', ', array_keys($missing))
+    );
+}
+
+$dbPort = filter_var($dbPort, FILTER_VALIDATE_INT, [
+    'options' => ['min_range' => 1, 'max_range' => 65535],
+]);
+
+if ($dbPort === false) {
+    throw new RuntimeException('DB_PORT precisa ser um número entre 1 e 65535.');
+}
+
 $conn = new mysqli(
-    $_ENV['DB_HOST'] ?? '127.0.0.1',
-    $_ENV['DB_USER'] ?? 'root',
-    $_ENV['DB_PASS'] ?? '',
-    $_ENV['DB_NAME'] ?? ''
+    $dbHost,
+    $dbUser,
+    $dbPass,
+    $dbName,
+    $dbPort
 );
 
 if ($conn->connect_error) {
