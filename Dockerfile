@@ -29,4 +29,6 @@ RUN composer install \
 COPY public/ public/
 COPY src/ src/
 
+RUN install -d -o www-data -g www-data -m 0755 /var/www/html/public/admin/images/products
+
 COPY docker/apache-vhost.conf /etc/apache2/sites-available/000-default.conf
