@@ -18,8 +18,10 @@ $roleDisplay = implode(', ', array_map('ucfirst', $userRoles));
     <script src="../assets/js/ProductCrud.js" defer></script>
 </head>
 <body class="crud-page">
+    <a class="skip-link" href="#main">Pular para o conteúdo</a>
 
     <header class="header-top crud-container">
+        <a class="brand" href="../../commerce/pages/index.php">VITRINE<span>.</span></a>
         <div class="user-info">
             <div>
                 <strong><?php echo htmlspecialchars($userName); ?></strong>
@@ -32,7 +34,7 @@ $roleDisplay = implode(', ', array_map('ucfirst', $userRoles));
         </div>
     </header>
 
-    <main class="crud-container">
+    <main class="crud-container" id="main">
         <div class="page-heading">
             <div>
                 <h1>Produtos</h1>
@@ -80,6 +82,12 @@ $roleDisplay = implode(', ', array_map('ucfirst', $userRoles));
                     <select id="status" name="status" required>
                         <option value="ativo">Ativo</option>
                         <option value="inativo">Inativo</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="category_id">Categoria <span class="required">*</span></label>
+                    <select id="category_id" name="category_id" required>
+                        <option value="">Carregando categorias...</option>
                     </select>
                 </div>
                 <div class="form-group">

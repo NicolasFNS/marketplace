@@ -9,27 +9,28 @@
     <script src="assets/Addresses.js" defer></script>
 </head>
 <body class="crud-page">
-    <div class="container crud-container">
+    <a class="skip-link" href="#main">Pular para o conteúdo</a>
+    <main class="container crud-container" id="main">
+        <a class="brand" href="../commerce/pages/index.php">VITRINE<span>.</span></a>
         <div class="top-bar">
             <h1>Meus Endereços</h1>
             <a id="address-back-link" href="#" class="back-link">← Voltar</a>
         </div>
 
-        <button class="add-btn" onclick="openModal('new')">+ Adicionar Endereço</button>
+        <button class="add-btn" type="button" onclick="openModal('new')">+ Adicionar Endereço</button>
 
-        <div id="alert" class="alert"></div>
+        <div id="alert" class="alert" role="status" aria-live="polite"></div>
 
-        <div id="address-list" class="address-list">
+        <div id="address-list" class="address-list" aria-busy="true">
             <div class="loading">Carregando endereços...</div>
         </div>
-    </div>
+    </main>
 
-    <!-- Modal -->
-    <div id="modal" class="modal">
-        <div class="modal-content">
+    <div id="modal" class="modal" aria-hidden="true">
+        <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-header">
-                <span class="modal-close" onclick="closeModal()">&times;</span>
-                <div id="modal-title">Novo Endereço</div>
+                <h2 id="modal-title">Novo Endereço</h2>
+                <button class="modal-close" type="button" aria-label="Fechar" onclick="closeModal()">&times;</button>
             </div>
             <form id="address-form">
                 <input type="hidden" id="csrf_token">
@@ -37,38 +38,38 @@
                 <input type="hidden" name="action" value="create">
 
                 <div class="form-group">
-                    <label>Logradouro <span class="required">*</span></label>
-                    <input type="text" name="logradouro" placeholder="Ex: Rua das Flores">
+                    <label for="address-logradouro">Logradouro <span class="required">*</span></label>
+                    <input id="address-logradouro" type="text" name="logradouro" placeholder="Ex: Rua das Flores">
                 </div>
 
                 <div class="form-group">
-                    <label>Número <span class="required">*</span></label>
-                    <input type="text" name="numero" placeholder="Ex: 123">
+                    <label for="address-numero">Número <span class="required">*</span></label>
+                    <input id="address-numero" type="text" name="numero" placeholder="Ex: 123">
                 </div>
 
                 <div class="form-group">
-                    <label>Bairro <span class="required">*</span></label>
-                    <input type="text" name="bairro" placeholder="Ex: Centro">
+                    <label for="address-bairro">Bairro <span class="required">*</span></label>
+                    <input id="address-bairro" type="text" name="bairro" placeholder="Ex: Centro">
                 </div>
 
                 <div class="form-group">
-                    <label>Complemento</label>
-                    <input type="text" name="complemento" placeholder="Ex: Apto 101">
+                    <label for="address-complemento">Complemento</label>
+                    <input id="address-complemento" type="text" name="complemento" placeholder="Ex: Apto 101">
                 </div>
 
                 <div class="form-group">
-                    <label>Cidade <span class="required">*</span></label>
-                    <input type="text" name="cidade" placeholder="Ex: São Paulo" required>
+                    <label for="address-cidade">Cidade <span class="required">*</span></label>
+                    <input id="address-cidade" type="text" name="cidade" placeholder="Ex: Fortaleza" required>
                 </div>
 
                 <div class="form-group">
-                    <label>Estado <span class="required">*</span></label>
-                    <input type="text" name="estado" maxlength="2" placeholder="Ex: SP" required>
+                    <label for="address-estado">Estado <span class="required">*</span></label>
+                    <input id="address-estado" type="text" name="estado" maxlength="2" placeholder="CE" required>
                 </div>
 
                 <div class="form-group">
-                    <label>CEP <span class="required">*</span></label>
-                    <input type="text" name="cep" maxlength="8" placeholder="Ex: 01310100">
+                    <label for="address-cep">CEP <span class="required">*</span></label>
+                    <input id="address-cep" type="text" name="cep" maxlength="8" inputmode="numeric" placeholder="60000000">
                 </div>
 
                 <div class="form-actions">

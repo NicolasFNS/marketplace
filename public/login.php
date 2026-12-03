@@ -110,68 +110,82 @@ $csrf = generate_csrf_token();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Login / Registro</title>
+    <meta name="theme-color" content="#111214">
+    <title>Acessar conta — Vitrine</title>
     <link rel="stylesheet" href="./css/login.css">
 </head>
 <body>
-    <div class="container">
-        <h1>Entrar ou cadastrar</h1>
+    <main class="container">
+        <a class="brand" href="./commerce/pages/index.php">VITRINE<span>.</span></a>
+        <div class="auth-heading">
+            <p class="eyebrow">MARKETPLACE INDEPENDENTE</p>
+            <h1>Bom ter você<br><span>por aqui.</span></h1>
+            <p>Acesse sua conta ou crie um perfil para começar.</p>
+        </div>
         <?php if ($errors): ?>
-            <div class="errors">
+            <div class="errors" role="alert">
                 <?php foreach ($errors as $error): ?>
                     <p><?php echo htmlspecialchars($error); ?></p>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
 
-        <form method="post" action="">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf); ?>">
-            <input type="hidden" name="action" value="login">
-            <label>Usuário ou e-mail</label>
-            <input type="text" name="identifier" required>
-            <label>Senha</label>
-            <input type="password" name="password" required>
-            <button type="submit">Entrar</button>
-        </form>
+        <div class="auth-grid">
+            <section class="auth-panel" aria-labelledby="login-title">
+                <p class="eyebrow">JÁ TEM UMA CONTA?</p>
+                <h2 id="login-title">Entrar</h2>
+                <form method="post" action="">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf); ?>">
+                    <input type="hidden" name="action" value="login">
+                    <label for="identifier">Usuário ou e-mail</label>
+                    <input id="identifier" type="text" name="identifier" autocomplete="username" required>
+                    <label for="login-password">Senha</label>
+                    <input id="login-password" type="password" name="password" autocomplete="current-password" required>
+                    <button class="auth-submit" type="submit">Entrar na conta</button>
+                </form>
+            </section>
 
-        <hr>
+            <section class="auth-panel register-panel" aria-labelledby="register-title">
+                <p class="eyebrow">PRIMEIRA VEZ AQUI?</p>
+                <h2 id="register-title">Criar conta</h2>
+                <form method="post" action="">
+                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf); ?>">
+                    <input type="hidden" name="action" value="register">
+                    <label for="register-name">Nome</label>
+                    <input id="register-name" type="text" name="name" autocomplete="name" maxlength="100" required>
+                    <label for="register-email">E-mail</label>
+                    <input id="register-email" type="email" name="email" autocomplete="email" maxlength="150" required>
+                    <label for="register-password">Senha</label>
+                    <input id="register-password" type="password" name="password" autocomplete="new-password" minlength="6" required>
+                    <label for="account_type">Tipo de conta</label>
+                    <select name="account_type" id="account_type" required onchange="toggleAddressFields()">
+                        <option value="">Selecione...</option>
+                        <option value="buyer">Comprador</option>
+                        <option value="seller">Vendedor</option>
+                    </select>
 
-        <form method="post" action="">
-            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf); ?>">
-            <input type="hidden" name="action" value="register">
-            <label>Nome</label>
-            <input type="text" name="name" required>
-            <label>E-mail</label>
-            <input type="email" name="email" required>
-            <label>Senha</label>
-            <input type="password" name="password" required>
-            <label>Tipo de conta</label>
-            <select name="account_type" id="account_type" required onchange="toggleAddressFields()">
-                <option value="">Selecione...</option>
-                <option value="buyer">Comprador</option>
-                <option value="seller">Vendedor</option>
-            </select>
+                    <div id="address_section" class="address-fields" hidden>
+                        <h3 id="address_title">Endereço de entrega</h3>
+                        <label for="logradouro">Logradouro <span id="required1">*</span></label>
+                        <input type="text" name="logradouro" id="logradouro" autocomplete="street-address">
+                        <label for="numero">Número <span id="required2">*</span></label>
+                        <input type="text" name="numero" id="numero">
+                        <label for="bairro">Bairro <span id="required3">*</span></label>
+                        <input type="text" name="bairro" id="bairro">
+                        <label for="complemento">Complemento</label>
+                        <input type="text" name="complemento" id="complemento" placeholder="Opcional">
+                        <label for="cidade">Cidade <span id="required4">*</span></label>
+                        <input type="text" name="cidade" id="cidade" autocomplete="address-level2">
+                        <label for="estado">Estado <span id="required5">*</span></label>
+                        <input type="text" name="estado" id="estado" maxlength="2" placeholder="CE" autocomplete="address-level1">
+                        <label for="cep">CEP <span id="required6">*</span></label>
+                        <input type="text" name="cep" id="cep" maxlength="8" pattern="\d{8}" inputmode="numeric" placeholder="60000000" autocomplete="postal-code">
+                    </div>
 
-            <div id="address_section" style="display: none;">
-                <h3 id="address_title">Endereço de Entrega</h3>
-                <label>Logradouro <span id="required1">*</span></label>
-                <input type="text" name="logradouro" id="logradouro">
-                <label>Número <span id="required2">*</span></label>
-                <input type="text" name="numero" id="numero">
-                <label>Bairro <span id="required3">*</span></label>
-                <input type="text" name="bairro" id="bairro">
-                <label>Complemento</label>
-                <input type="text" name="complemento" id="complemento" placeholder="Opcional">
-                <label>Cidade <span id="required4">*</span></label>
-                <input type="text" name="cidade" id="cidade" required>
-                <label>Estado <span id="required5">*</span></label>
-                <input type="text" name="estado" id="estado" maxlength="2" placeholder="SP" required>
-                <label>CEP <span id="required6">*</span></label>
-                <input type="text" name="cep" id="cep" maxlength="8" pattern="\d{8}" placeholder="12345678">
-            </div>
-
-            <button type="submit">Cadastrar</button>
-        </form>
+                    <button class="auth-submit" type="submit">Criar minha conta</button>
+                </form>
+            </section>
+        </div>
 
         <script>
         function toggleAddressFields() {
@@ -181,6 +195,8 @@ $csrf = generate_csrf_token();
             const logradouro = document.getElementById('logradouro');
             const numero = document.getElementById('numero');
             const bairro = document.getElementById('bairro');
+            const cidade = document.getElementById('cidade');
+            const estado = document.getElementById('estado');
             const cep = document.getElementById('cep');
             const req1 = document.getElementById('required1');
             const req2 = document.getElementById('required2');
@@ -190,31 +206,37 @@ $csrf = generate_csrf_token();
             const req6 = document.getElementById('required6');
 
             if (type === 'buyer') {
-                section.style.display = 'block';
-                title.textContent = 'Endereço de Entrega (Obrigatório)';
+                section.hidden = false;
+                title.textContent = 'Endereço de entrega (obrigatório)';
                 logradouro.required = true;
                 numero.required = true;
                 bairro.required = true;
+                cidade.required = true;
+                estado.required = true;
                 cep.required = true;
                 req1.textContent = req2.textContent = req3.textContent = req4.textContent = req5.textContent = req6.textContent = '*';
             } else if (type === 'seller') {
-                section.style.display = 'block';
-                title.textContent = 'Área de Atuação (Apenas Cidade e Estado)';
+                section.hidden = false;
+                title.textContent = 'Área de atuação (cidade e estado obrigatórios)';
                 logradouro.required = false;
                 numero.required = false;
                 bairro.required = false;
+                cidade.required = true;
+                estado.required = true;
                 cep.required = false;
                 req1.textContent = req2.textContent = req3.textContent = req6.textContent = '';
                 req4.textContent = req5.textContent = '*';
             } else {
-                section.style.display = 'none';
+                section.hidden = true;
                 logradouro.required = false;
                 numero.required = false;
                 bairro.required = false;
+                cidade.required = false;
+                estado.required = false;
                 cep.required = false;
             }
         }
         </script>
-    </div>
+    </main>
 </body>
 </html>

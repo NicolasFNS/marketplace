@@ -6,10 +6,24 @@ const csrfToken = productForm.elements.csrf_token.value;
 
 const productApi = {
     list: '../model/ListarProduto.php',
+    categories: '../../commerce/api/store.php?action=categories',
     create: '../controller/SalvarProduto.php',
     update: '../controller/AtualizarProduto.php',
     remove: '../controller/ExcluirProduto.php'
 };
+
+async function loadCategories() {
+    const select = document.getElementById('category_id');
+    const data = await request(productApi.categories);
+    select.replaceChildren(new Option('Selecione uma categoria', ''));
+    data.categories.forEach(category => {
+        select.add(new Option(category.name, category.id));
+    });
+    if (data.categories.length === 0) {
+        select.replaceChildren(new Option('Nenhuma categoria disponível', ''));
+        throw new Error('As categorias ainda não foram configuradas no banco.');
+    }
+}
 
 function escapeHtml(value) {
     return String(value ?? '')
@@ -91,6 +105,7 @@ function openModal(product = null) {
         document.getElementById('estoque').value = product.estoque ?? 0;
         document.getElementById('descricao').value = product.descricao || '';
         document.getElementById('status').value = product.status || 'ativo';
+        document.getElementById('category_id').value = product.category_id || '';
     }
 
     productModal.classList.add('active');
@@ -140,6 +155,9 @@ async function deleteProduct(productId) {
     }
 }
 
+const categoriesReady = loadCategories();
+categoriesReady.catch(error => showAlert(error.message, 'error'));
+
 productList.addEventListener('click', async event => {
     const button = event.target.closest('button[data-action]');
     if (!button) return;
@@ -151,6 +169,7 @@ productList.addEventListener('click', async event => {
     }
 
     try {
+        await categoriesReady;
         const data = await request(`${productApi.list}?id=${productId}`);
         openModal(data.product);
     } catch (error) {
@@ -158,7 +177,14 @@ productList.addEventListener('click', async event => {
     }
 });
 
-document.getElementById('add-product').addEventListener('click', () => openModal());
+document.getElementById('add-product').addEventListener('click', async () => {
+    try {
+        await categoriesReady;
+        openModal();
+    } catch (error) {
+        showAlert(error.message, 'error');
+    }
+});
 document.getElementById('close-modal').addEventListener('click', closeModal);
 document.getElementById('cancel-modal').addEventListener('click', closeModal);
 productForm.addEventListener('submit', handleSubmit);

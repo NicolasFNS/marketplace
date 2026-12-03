@@ -4,10 +4,10 @@ ARG HOST_UID=1000
 ARG HOST_GID=1000
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip passwd \
+    && apt-get install -y --no-install-recommends git unzip passwd libonig-dev \
     && groupmod --gid "${HOST_GID}" www-data \
     && usermod --uid "${HOST_UID}" --gid "${HOST_GID}" www-data \
-    && docker-php-ext-install mysqli \
+    && docker-php-ext-install mysqli mbstring \
     && a2enmod rewrite \
     && rm -rf /var/lib/apt/lists/*
 

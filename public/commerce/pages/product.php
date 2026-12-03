@@ -1,51 +1,36 @@
 <?php
-require __DIR__ . '/../../../vendor/autoload.php';
-
+require_once __DIR__ . '/../../../src/model/security.php';
+require_once __DIR__ . '/../../../vendor/autoload.php';
 $dotenv = Dotenv\Dotenv::createImmutable(__DIR__ . '/../../../');
 $dotenv->safeLoad();
-
 $emailjsConfig = [
     'publicKey' => $_ENV['EMAILJS_PUBLIC_KEY'] ?? '',
     'serviceId' => $_ENV['EMAILJS_SERVICE_ID'] ?? '',
     'templateId' => $_ENV['EMAILJS_TEMPLATE_ID'] ?? '',
-];/*já que praticamente é tudo do front e de uma página "secundária" 
-vou deixar o php e javascript no mesmo arquivo*/
+];
+include __DIR__ . '/../partials/store-header.php';
 ?>
-
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <title>Detalhes do Produto</title>
-    <link rel="stylesheet" href="../css/product.css">
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111214">
+    <title>Produto — Vitrine</title>
+    <link rel="stylesheet" href="../assets/store.css">
     <script>
         window.EMAILJS_CONFIG = <?php echo json_encode($emailjsConfig, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP); ?>;
-        /*usa o json_encode para converter o array PHP em um objeto JSON seguro para o JavaScript
-        dava para ser mais simples? com certeza
-        e o json_encode com essas opções também ajuda contra problemas de injeção de código no HTML
-        */
     </script>
-    
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
-    <script src="../view/modules/ProductPage.js" defer></script>
-    
-    <script>
-        (function(){
-            emailjs.init(window.EMAILJS_CONFIG.publicKey);
-        })();
-    </script>
-
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js" defer></script>
+    <script src="../assets/store-api.js" defer></script>
+    <script src="../assets/product-page.js" defer></script>
 </head>
 <body>
-    <header>
-        <nav>
-            <img src="../images/logos/eletrocommerce-logo.png" alt="Logo">
-            <h1>Detalhes do produto</h1>
-        </nav>
-    </header>
-    <main>
-        <div id="produto-detalhes"></div>
+    <?php store_header(); ?>
+    <main class="store-shell page-shell" id="main">
+        <p><a class="subtle-link" href="./index.php">← Voltar ao catálogo</a></p>
+        <div id="product-detail-status" class="notice" role="status" aria-live="polite">Carregando produto…</div>
+        <section id="product-detail" class="product-detail" hidden></section>
     </main>
 </body>
-</html>   
+</html>

@@ -22,6 +22,8 @@ function product_validate_data(array $data): array
     $description = trim((string)($data['descricao'] ?? ''));
     $stock = filter_var($data['estoque'] ?? '', FILTER_VALIDATE_INT);
     $status = strtolower(trim((string)($data['status'] ?? '')));
+    $categoryValue = $data['category_id'] ?? $data['categoria_id'] ?? '';
+    $categoryId = $categoryValue === '' ? null : filter_var($categoryValue, FILTER_VALIDATE_INT);
 
     if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
         throw new ProductOperationException('Nome do produto inválido.');
@@ -38,6 +40,9 @@ function product_validate_data(array $data): array
     if (!in_array($status, ['ativo', 'inativo'], true)) {
         throw new ProductOperationException('Status inválido.');
     }
+    if ($categoryValue !== '' && ($categoryId === false || $categoryId < 1)) {
+        throw new ProductOperationException('Selecione uma categoria válida.');
+    }
 
     return [
         'nome' => $name,
@@ -45,6 +50,7 @@ function product_validate_data(array $data): array
         'descricao' => $description,
         'estoque' => $stock,
         'status' => $status,
+        'category_id' => $categoryId === false ? null : $categoryId,
     ];
 }
 
@@ -91,9 +97,34 @@ function product_store_image(?array $file, bool $required): ?array
     ];
 }
 
+function product_set_category(mysqli $conn, int $productId, int $categoryId): void
+{
+    $categoryStmt = $conn->prepare('SELECT id FROM categorias WHERE id = ? LIMIT 1');
+    $categoryStmt->bind_param('i', $categoryId);
+    $categoryStmt->execute();
+    $exists = $categoryStmt->get_result()->fetch_assoc();
+    $categoryStmt->close();
+    if (!$exists) {
+        throw new ProductOperationException('A categoria selecionada não existe.');
+    }
+
+    $deleteStmt = $conn->prepare('DELETE FROM produto_categorias WHERE produto_id = ?');
+    $deleteStmt->bind_param('i', $productId);
+    $deleteStmt->execute();
+    $deleteStmt->close();
+
+    $insertStmt = $conn->prepare('INSERT INTO produto_categorias (produto_id, categoria_id) VALUES (?, ?)');
+    $insertStmt->bind_param('ii', $productId, $categoryId);
+    $insertStmt->execute();
+    $insertStmt->close();
+}
+
 function product_create(mysqli $conn, int $supplierId, array $data, ?array $imageFile): void
 {
     $product = product_validate_data($data);
+    if ($product['category_id'] === null) {
+        throw new ProductOperationException('Selecione uma categoria.');
+    }
     $image = product_store_image($imageFile, true);
 
     try {
@@ -108,6 +139,8 @@ function product_create(mysqli $conn, int $supplierId, array $data, ?array $imag
         }
         $productId = $conn->insert_id;
         $stmt->close();
+
+        product_set_category($conn, $productId, $product['category_id']);
 
         $stmt = $conn->prepare('INSERT INTO produto_imagens (produto_id, url, legenda, ordem) VALUES (?, ?, NULL, 0)');
         if (!$stmt) {
@@ -125,6 +158,9 @@ function product_create(mysqli $conn, int $supplierId, array $data, ?array $imag
             error_log('Falha ao remover imagem após erro ao criar produto: ' . $image['path']);
         }
         error_log($error->getMessage());
+        if ($error instanceof ProductOperationException) {
+            throw $error;
+        }
         throw new ProductOperationException('Não foi possível criar o produto.', 500);
     }
 }
@@ -148,6 +184,10 @@ function product_update(mysqli $conn, int $productId, int $userId, bool $isAdmin
             throw new RuntimeException('Falha ao atualizar produto.');
         }
         $stmt->close();
+
+        if ($updatedProduct['category_id'] !== null) {
+            product_set_category($conn, $productId, $updatedProduct['category_id']);
+        }
 
         if ($newImage !== null) {
             $stmt = $conn->prepare('SELECT id, url FROM produto_imagens WHERE produto_id = ? ORDER BY ordem ASC, id ASC LIMIT 1');
@@ -188,6 +228,9 @@ function product_update(mysqli $conn, int $productId, int $userId, bool $isAdmin
             error_log('Falha ao remover imagem após erro ao atualizar produto: ' . $newImage['path']);
         }
         error_log($error->getMessage());
+        if ($error instanceof ProductOperationException) {
+            throw $error;
+        }
         throw new ProductOperationException('Não foi possível atualizar o produto.', 500);
     }
 
@@ -272,7 +315,9 @@ function product_delete(mysqli $conn, int $productId, int $userId, bool $isAdmin
 function product_list_for_owner(mysqli $conn, int $userId, bool $isAdmin, ?int $productId = null): array
 {
     $sql = 'SELECT p.id, p.fornecedor_id, p.nome, p.preco, p.descricao, p.estoque, p.status,
-        (SELECT pi.url FROM produto_imagens pi WHERE pi.produto_id = p.id ORDER BY pi.ordem ASC, pi.id ASC LIMIT 1) AS imagem
+        (SELECT pi.url FROM produto_imagens pi WHERE pi.produto_id = p.id ORDER BY pi.ordem ASC, pi.id ASC LIMIT 1) AS imagem,
+        (SELECT pc.categoria_id FROM produto_categorias pc WHERE pc.produto_id = p.id ORDER BY pc.id ASC LIMIT 1) AS category_id,
+        (SELECT c.nome FROM produto_categorias pc JOIN categorias c ON c.id = pc.categoria_id WHERE pc.produto_id = p.id ORDER BY pc.id ASC LIMIT 1) AS category_name
         FROM produtos p
         WHERE (? = 1 OR p.fornecedor_id = ?)';
     if ($productId !== null) {
@@ -307,9 +352,12 @@ function product_list_for_owner(mysqli $conn, int $userId, bool $isAdmin, ?int $
                 'descricao' => $row['descricao'],
                 'estoque' => (int)$row['estoque'],
                 'status' => $row['status'],
+                'category_id' => isset($row['category_id']) ? (int)$row['category_id'] : null,
+                'category' => $row['category_name'] ?? 'Sem categoria',
                 'imagem' => $row['imagem'] ? '../images/products/' . basename($row['imagem']) : null,
             ];
         }
+
         $stmt->close();
         return $products;
     } catch (mysqli_sql_exception $error) {

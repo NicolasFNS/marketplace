@@ -1,125 +1,52 @@
-# ProjetoWeb - E-commerce Seguro
+# Vitrine — Marketplace
 
-Projeto educacional de e-commerce com autenticação robusta e controle de acesso por role.
+Marketplace educacional em PHP e MySQL, com catálogo, contas de comprador e vendedor, gestão de produtos e endereços, carrinho e histórico de pedidos. A interface usa tema escuro com tons de cinza e destaque laranja, adaptada para celular e desktop.
 
-## Estrutura de pastas
-```
-ProjetoWeb/
-├── public/                          # Arquivos acessíveis via HTTP
-│   ├── index.php                    # Router principal
-│   ├── login.php                    # Página de login/registro
-│   ├── logout.php                   # Logout
-│   ├── admin/                       # Painel administrativo
-│   │   ├── assets/
-│   │   │   ├── css/index.css
-│   │   │   └── js/ProductCrud.js
-│   │   ├── controller/              # Operações de produto
-│   │   ├── images/products/         # Imagens dos produtos
-│   │   ├── model/ListarProduto.php  # API JSON autenticada
-│   │   └── pages/                   # Páginas PHP do painel
-│   ├── addresses/                   # Módulo compartilhado por buyer/seller
-│   │   ├── api/ManageAddresses.php
-│   │   ├── assets/
-│   │   │   ├── Addresses.js
-│   │   │   └── addresses.css
-│   │   └── index.html
-│   ├── api/csrf-token.php           # API compartilhada de CSRF
-│   └── commerce/                    # Loja pública
-│       ├── pages/
-│       │   ├── index.html
-│       │   └── product.html
-│       ├── css/
-│       ├── images/
-│       └── view/                    # Scripts da loja
-│
-├── public/assets/css/crud.css      # Base visual compartilhada
-│
-├── src/                             # Código-fonte (não acessível via HTTP)
-│   ├── model/
-│   │   ├── conecta.php              # Conexão com banco de dados
-│   │   ├── auth.php                 # Autenticação e autorização
-│   │   └── security.php             # CSRF e segurança
-│   └── cli/
-│       ├── create_admin.php         # Script para criar admin inicial
-│       └── add_user.php             # Utilitário para adicionar usuários
-│
-├── config/
-│   ├── .env                         # Variáveis de ambiente (gitignored)
-│   └── .env.example                 # Template de variáveis
-│
-├── vendor/                          # Dependências (Composer)
-├── composer.json
-└── STRUCTURE.md                     # Este arquivo
-```
+## Requisitos
 
-## Segurança Implementada até o momento
-- ✅ Autenticação com `password_hash()` / `password_verify()`
-- ✅ Proteção CSRF com tokens de 32 bytes
-- ✅ SQL Injection prevention com prepared statements
-- ✅ Validação de upload (MIME type, tamanho, extensões)
-- ✅ Isolamento de dados por role (sellers veem só seus produtos)
-- ✅ Session hijacking prevention com `session_regenerate_id()`
+- PHP 8.2 ou superior com extensões `mysqli` e `mbstring`
+- MySQL 8+
+- Composer
 
-## Roles e Permissões
+## Executar localmente
 
-| Role | Admin | Seller | Buyer |
-|------|:-----:|:------:|:-----:|
-| Criar produto | ✓ | ✓ | ✗ |
-| Ver todos produtos | ✓ | ✗ | ✗ |
-| Ver só seus produtos | - | ✓ | ✗ |
-| Deletar qualquer produto | ✓ | ✗ | ✗ |
-| Deletar seus produtos | - | ✓ | ✗ |
-| Comprar | ✗ | ✗ | ✓ |
+1. Copie `.env.example` para `.env` e configure `DB_HOST`, `DB_USER`, `DB_PASS`, `DB_NAME` e `DB_PORT` para o seu MySQL.
+2. Instale as dependências:
 
-### Iniciar com novo admin:
-```bash
-src/cli/create_admin.php
-```
+   ```bash
+   composer install
+   ```
 
-### Adicionar novo usuário:
-```bash
-src/cli/add_user.php "Nome" "email@domain" "senha" "role"
-```
+3. Crie o schema e aplique as migrations, em ordem:
 
-### Acessar aplicação local:
-- **Admin**: http://localhost/ProjetoWeb/public/admin/pages/index.php
-- **Loja**: http://localhost/ProjetoWeb/public/commerce/pages/index.php
-- **Endereços**: http://localhost/ProjetoWeb/public/addresses/index.html
-- **Login**: http://localhost/ProjetoWeb/public/login.php
+   ```bash
+   mysql -u SEU_USUARIO -p < banco/set2.sql
+   mysql -u SEU_USUARIO -p marketplace < banco/migration_add_principal.sql
+   mysql -u SEU_USUARIO -p marketplace < banco/migration_normalize_principal.sql
+   mysql -u SEU_USUARIO -p marketplace < banco/migration_store_checkout.sql
+   ```
 
-## 📝 Configuração
+   `migration_store_checkout.sql` deve ser aplicada **uma única vez** em cada banco: ela adiciona campos de checkout e categorias padrão. Se o schema e as duas migrations de endereço já estiverem aplicados, execute somente essa nova migration.
 
-Copie `.env.example` para `.env` e ajuste
+4. Inicie o servidor PHP:
 
-## 🔧 Tecnologias
+   ```bash
+   php -S 127.0.0.1:8000 -t public
+   ```
 
-- **Backend**: PHP 8.2+ (MySQLi)
-- **Banco de Dados**: MySQL
-- **Dependências**: vlucas/phpdotenv (gerenciamento de variáveis de ambiente)
-- **Segurança**: PHP built-in (password_hash, session_regenerate_id, etc)
+   Acesse `http://127.0.0.1:8000`. O painel de produtos fica em `/admin/pages/index.php`.
 
-## 📋 Banco de Dados
+## Funcionalidades
 
-Executar o script SQL:
-```bash
-mysql -u root -p < banco/set2.sql
-mysql -u root -p < banco/migration_add_principal.sql
-mysql -u root -p < banco/migration_normalize_principal.sql
-```
+- Cadastro e login como comprador ou vendedor, com controle de acesso e proteção CSRF.
+- Catálogo gerado a partir dos produtos cadastrados, com busca, filtro de categoria, ordenação e página de detalhes.
+- Carrinho persistido no MySQL e checkout com endereço, entrega padrão ou retirada combinada e forma de pagamento.
+- Mensagens do comprador ao vendedor enviadas via EmailJS e mapa de referência em Fortaleza com Leaflet/OpenStreetMap.
+- Perfil, endereços e histórico/status de pedidos.
+- Painel de vendedor/admin para criar, editar e remover produtos, incluindo categoria, estoque e imagem.
 
-**Tabelas principais:**
-- `usuarios` - Usuários do sistema
-- `roles` - Roles (admin, seller, buyer)
-- `usuario_roles` - Relação usuários ↔ roles
-- `produtos` - Catálogo de produtos
-- `produto_imagens` - Imagens dos produtos
+## Limites do protótipo
 
-## erros
-
-**Erro: "Unknown column 'fornecedor_id'"**
-- Verifique se executou o script `banco/set2.sql`
-- Certifique-se que o banco está com as tabelas corretas
-
-**Arquivos de imagem não aparecem**
-- Verifique permissões da pasta `public/admin/images/products/` (755 ou 775)
-- Confirme que o arquivo foi salvo com a sintaxe correta
+- O pedido e o pagamento ficam com status **pendente**. Não há cobrança real, integração com gateway, cálculo de frete ou integração com transportadora.
+- As imagens ficam em `public/admin/images/products/`. Em hospedagens com disco efêmero, como uma implantação Railway sem volume persistente ou armazenamento de objetos, uploads podem desaparecer após uma nova implantação.
+- O checkout usa as tabelas existentes e as colunas adicionadas por `migration_store_checkout.sql`. Aplique-a no banco de produção antes de usar o carrinho e finalizar pedidos.

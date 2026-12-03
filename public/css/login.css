@@ -1,56 +1,149 @@
+:root {
+    color-scheme: dark;
+    --auth-bg: #111214;
+    --auth-panel: #1b1c1f;
+    --auth-border: #37383b;
+    --auth-text: #f4f1ed;
+    --auth-muted: #aaa9a5;
+    --auth-accent: #ff8757;
+    font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* { box-sizing: border-box; }
+
 body {
-    font-family: Arial, sans-serif;
-    padding: 40px;
-    background: #f5f5f5;
+    min-height: 100vh;
+    margin: 0;
+    padding: 2rem 1.25rem 4rem;
+    background:
+        radial-gradient(ellipse at 15% 5%, rgba(255, 135, 87, .08), transparent 34rem),
+        var(--auth-bg);
+    color: var(--auth-text);
+}
+
+a { color: inherit; }
+
+:focus-visible {
+    outline: 3px solid var(--auth-accent);
+    outline-offset: 3px;
 }
 
 .container {
-    max-width: 420px;
+    width: min(1050px, 100%);
     margin: 0 auto;
-    background: white;
-    padding: 24px;
-    border-radius: 8px;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
 }
 
-h1 {
-    margin-top: 0;
+.brand {
+    display: inline-block;
+    margin-bottom: 4rem;
+    color: var(--auth-text);
+    font-size: 1.05rem;
+    font-weight: 850;
+    letter-spacing: -.05em;
+    text-decoration: none;
 }
 
-input,
-select,
-button {
+.brand span { color: var(--auth-accent); }
+
+.auth-heading { margin-bottom: 2rem; }
+
+.eyebrow {
+    margin: 0 0 .7rem;
+    color: var(--auth-muted);
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .16em;
+}
+
+.auth-heading h1 {
+    margin: 0;
+    font-size: clamp(2.6rem, 7vw, 4.5rem);
+    line-height: .98;
+    letter-spacing: -.07em;
+}
+
+.auth-heading h1 span { color: var(--auth-accent); }
+.auth-heading > p:last-child { color: var(--auth-muted); }
+
+.auth-grid {
+    display: grid;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    gap: 1rem;
+    align-items: start;
+}
+
+.auth-panel {
+    padding: clamp(1.2rem, 3vw, 2rem);
+    border: 1px solid var(--auth-border);
+    border-radius: .9rem;
+    background: var(--auth-panel);
+}
+
+.auth-panel h2 { margin: 0 0 1.2rem; font-size: 1.5rem; }
+
+.auth-panel form { display: grid; gap: .55rem; }
+
+.auth-panel label { margin-top: .25rem; color: #d7d4d0; font-size: .84rem; }
+
+.auth-panel input, .auth-panel select {
     width: 100%;
-    padding: 10px;
-    margin: 8px 0;
-    border: 1px solid #ccc;
-    border-radius: 4px;
+    min-height: 44px;
+    padding: .65rem .75rem;
+    border: 1px solid var(--auth-border);
+    border-radius: .5rem;
+    background: #131416;
+    color: var(--auth-text);
 }
 
-button {
-    background: #0077cc;
-    color: white;
-    border: none;
+.auth-panel input::placeholder { color: #858589; }
+
+.auth-submit {
+    min-height: 46px;
+    margin-top: .7rem;
+    border: 0;
+    border-radius: .55rem;
+    background: var(--auth-accent);
+    color: #21130d;
+    font: inherit;
+    font-weight: 800;
     cursor: pointer;
 }
 
-button:hover {
-    background: #005fa3;
+.auth-submit:hover { background: #ffa17c; }
+
+.address-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .45rem .7rem;
+    margin-top: 1rem;
+    padding: 1rem;
+    border: 1px solid var(--auth-border);
+    border-radius: .6rem;
 }
 
-.row {
-    display: flex;
-    gap: 10px;
-}
-
-.row button {
-    flex: 1;
-}
+.address-fields[hidden] { display: none; }
+.address-fields h3 { grid-column: 1 / -1; margin: 0 0 .4rem; font-size: 1rem; }
+.address-fields label { align-self: end; }
+.address-fields input { grid-column: span 2; }
 
 .errors {
-    background: #fbeaea;
-    color: #900;
-    padding: 10px;
-    border-radius: 4px;
-    margin-bottom: 16px;
+    margin: 1rem 0;
+    padding: .75rem 1rem;
+    border: 1px solid #703c38;
+    border-radius: .55rem;
+    background: #2a1b1a;
+    color: #ffaaa1;
+}
+
+.errors p { margin: .25rem 0; }
+
+@media (max-width: 760px) {
+    body { padding: 1.3rem 1rem 3rem; }
+    .brand { margin-bottom: 2.5rem; }
+    .auth-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 420px) {
+    .address-fields { grid-template-columns: 1fr; }
+    .address-fields input { grid-column: 1; }
 }

@@ -1,141 +1,100 @@
+<?php
+require_once __DIR__ . '/../../../src/model/security.php';
+include __DIR__ . '/../partials/store-header.php';
+?>
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Eletro-commerce</title>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-    <link rel="stylesheet" href="../css/index.css">
-    <link rel="stylesheet" href="../css/Responsive.css">
-    <script src="../view/Script.js" defer></script>
-    <script src="../view/modules/Greeting.js" defer></script>
-    <script src="../view/modules/Map.js" defer></script>
-    <script src="../view/modules/Product.js" defer></script>
-    <script src="../view/modules/Colab.js" defer></script>
-    <link rel="icon" type="image/png" href="../images/logos/eletrocommerce-logo.png">
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#111214">
+    <title>Vitrine — Marketplace</title>
+    <link rel="stylesheet" href="../assets/store.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js" defer></script>
+    <script src="../view/modules/Map.js" defer></script>
+    <script src="../assets/store-api.js" defer></script>
+    <script src="../assets/store.js" defer></script>
 </head>
 <body>
-    <section class="menu">
-        <div class="topo-menu">
-            <img src="../images/logos/eletrocommerce-logo.png" alt="Eletro-commerce">
-            <p class="sair-menu">X</p>
-        </div>
-        <div class="informacoes-menu">
-            <p>CUPONS</p>
-            <p>MONTE SEU PC</p>
-            <p>OFERTAS</p>
-            <p>KITS</p>
-            <p>LOJAS OFICIAIS</p>
-            <p>HARDWARES</p>
-            <p>COMPUTADORES</p>
-            <p>PERIFERICOS</p>
-        </div>
-    </section>
-    <header>
-        <nav>
-            <p class="btn-menu">&#9776;</p>
-            <div class="logo">
-                <img src="../images/logos/eletrocommerce-logo.png" alt="Eletro-commerce">
+    <?php store_header('catalog'); ?>
+
+    <main class="store-shell" id="main">
+        <section class="hero-panel" aria-labelledby="hero-title">
+            <div class="hero-copy">
+                <p class="eyebrow"><span class="status-dot"></span> TECNOLOGIA, ESCOLHAS E BOAS DESCOBERTAS</p>
+                <h1 id="hero-title">Encontre o que<br>faz sentido para <em>você.</em></h1>
+                <p class="hero-description">Explore produtos de vendedores independentes em uma vitrine simples, segura e feita para o seu dia a dia.</p>
+                <a class="button button-primary" href="#catalogo">Explorar produtos <span aria-hidden="true">↓</span></a>
             </div>
-            <div class="pesquisa-header">
-                <input class="pesquisa" id="pesquisa" type="search" placeholder="Pesquisar">
-                <button class="buscar">Buscar</button>
+            <div class="hero-art" aria-hidden="true">
+                <div class="art-orbit orbit-one"></div>
+                <div class="art-orbit orbit-two"></div>
+                <div class="art-chip">VITRINE<br><strong>01 / 06</strong></div>
+                <div class="art-spark">✳</div>
+                <div class="art-block block-one"></div>
+                <div class="art-block block-two"></div>
             </div>
-            <span id="user-greeting" class="user-greeting" hidden></span>
-            <a id="user-addresses" class="user-addresses" href="../../addresses/index.html?context=commerce" hidden>📍 Meus Endereços</a>
-            <a id="logout" class="logout" href="../../logout.php" hidden>Logout</a>
-        </nav>
-        <section class="catalogo">
-            <ul>
-                <li>CUPONS</li>
-                <li>MONTE SEU PC</li>
-                <li>OFERTAS</li>
-                <li>KITS</li>
-                <li>LOJAS OFICIAIS</li>
-                <li>HARDWARES</li>
-                <li>COMPUTADORES</li>
-                <li>PERIFERICOS</li>
-            </ul>
-        </section>
-        <section class="slider">
-            <input type="radio" id="radio1">
-            <input type="radio" id="radio2">
-            <input type="radio" id="radio3">
-            <div class="image1"><img src="../images/fonts/slide1.jpg" alt=""></div>
-            <div class="image2"><img src="../images/fonts/slide2.jpg" alt=""></div>
-            <div class="image3"><img src="../images/fonts/slide3.jpg" alt=""></div>
-        </section>
-    </header>
-    <main>
-        <section class="cards">
-            <section class="catalogo-produtos">
-                <h2>Catalogo de Produtos</h2>
-                <section id="produtos" class="card-box-produtos"></section>
-            </section>
+            <div class="hero-index"><span>01</span> / CATALOGO</div>
         </section>
 
-        <section class="cards">
-            <h2>Colaboradores</h2>
-            <section id="colabs" class="card-box-colabs"></section>
+        <section class="catalog-section" id="catalogo" aria-labelledby="catalog-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">01 — ESCOLHA COM CALMA</p>
+                    <h2 id="catalog-title">Produtos <span>em destaque.</span></h2>
+                </div>
+                <p class="section-note">Uma seleção atualizada a partir do catálogo.</p>
+            </div>
+
+            <form class="catalog-controls" id="catalog-controls" role="search">
+                <label class="search-field">
+                    <span class="sr-only">Buscar produtos</span>
+                    <span aria-hidden="true">⌕</span>
+                    <input id="product-search" name="q" type="search" placeholder="O que você está procurando?" autocomplete="off">
+                </label>
+                <label class="sort-field">
+                    <span class="sr-only">Ordenar produtos</span>
+                    <select id="product-sort" name="sort">
+                        <option value="recent">Mais recentes</option>
+                        <option value="price_asc">Menor preço</option>
+                        <option value="price_desc">Maior preço</option>
+                        <option value="name_asc">Nome A–Z</option>
+                    </select>
+                </label>
+            </form>
+
+            <div class="category-list" id="category-list" aria-label="Filtrar por categoria">
+                <button class="category-chip is-active" type="button" data-category="">Todas</button>
+                <span class="loading-inline">Carregando categorias…</span>
+            </div>
+
+            <div id="catalog-status" class="notice" role="status" aria-live="polite">Carregando produtos…</div>
+            <div class="product-grid" id="product-grid" aria-live="polite"></div>
         </section>
 
-        <section class="mapa">
-            <div id="map" class="map"></div>
+        <section class="trust-strip" aria-label="Sobre a vitrine">
+            <div><span class="trust-number">01</span><strong>Vendedores independentes</strong><span>Produtos publicados pela comunidade.</span></div>
+            <div><span class="trust-number">02</span><strong>Compra com clareza</strong><span>Valores e disponibilidade visíveis.</span></div>
+            <div><span class="trust-number">03</span><strong>Seu espaço</strong><span>Endereços e pedidos ligados à sua conta.</span></div>
+        </section>
+
+        <section class="location-section" aria-labelledby="location-title">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">FORTALEZA, CE</p>
+                    <h2 id="location-title">Perto de <span>novas descobertas.</span></h2>
+                </div>
+                <p class="section-note">Ponto de referência da Vitrine.</p>
+            </div>
+            <div id="map" class="location-map" role="region" aria-label="Mapa de localização da Vitrine em Fortaleza"></div>
         </section>
     </main>
 
-    <footer>
-        <div class="informacoes">
-            <div>
-                <h3>Departamentos</h3>
-                <p>Hardware</p>
-                <p>Celulares</p>
-                <p>Cupons</p>
-                <p>Computadores</p>
-                <p>Perifericos</p>
-                <p>Consoles e games</p>
-                <p>Seguranca</p>
-                <p>devolucoes</p>
-            </div>
-            <div>
-                <h3>Novidades</h3>
-                <p>Black friday</p>
-                <p>Oferta do dia</p>
-                <p>Gits cards</p>
-                <p>Tecnologias</p>
-                <p>Monte seu pc</p>
-                <p>Regulamentos</p>
-                <p>Parcerias</p>
-                <p>Pix</p>
-            </div>
-            <div>
-                <h3>Acessibilidade</h3>
-                <p>acessibilidade</p>
-                <p>minha conta</p>
-                <p>minhas compras</p>
-                <p>Trocar senha</p>
-                <p>Logar de outro dispositivo</p>
-                <p>Referencias</p>
-                <p>Lojas</p>
-                <p>Retirar na loja</p>
-            </div>
-            <div>
-                <h3>Suporte</h3>
-                <p>Segunda 07:00 as 21:00</p>
-                <p>Terca 07:00 as 21:00</p>
-                <p>Quarta 07:00 as 21:00</p>
-                <p>Quinta 07:00 as 21:00</p>
-                <p>Sexta 07:00 as 21:00</p>
-                <p>Sabado 07:00 as 21:00</p>
-                <p>Domingo 07:00 as 21:00</p>
-                <p>feriados 07:00 as 21:00</p>
-            </div>
-        </div>
-        <div class="diretrizes">
-            <p>Eletro-commerce e uma marca registrada de Eletro-commerce | CNPJ: 00.000.000/0001-00 | Todos os direitos reservados. Os precos anunciados neste site ou via e-mail promocional podem ser alterados sem previo aviso. O Eletro-commerce! nao e responsavel por erros descritivos. As fotos contidas nesta pagina sao meramente ilustrativas do produto e podem variar de acordo com o fornecedor/lote do fabricante. Este site trabalha 100% em criptografia SSL. Clique aqui e veja as politicas de nossa empresa.</p>
-        </div>
+    <footer class="store-footer">
+        <a class="brand" href="./index.php">VITRINE<span>.</span></a>
+        <p>Um marketplace independente para descobrir e compartilhar produtos.</p>
+        <a href="../../login.php">Acessar conta <span aria-hidden="true">↗</span></a>
     </footer>
 </body>
 </html>
