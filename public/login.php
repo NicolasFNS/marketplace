@@ -16,20 +16,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($identifier === '' || $password === '') {
                 $errors[] = 'Preencha usuário e senha.';
-            } elseif (!can_attempt_login($identifier)) {
-                $errors[] = 'Muitas tentativas. Tente novamente em 5 minutos.';
-            } elseif (login_attempt($identifier, $password)) {
-                clear_failed_login($identifier);
-                $roles = get_user_roles();
-                if (in_array('seller', $roles, true) || in_array('admin', $roles, true)) {
-                    header('Location: ./admin/pages/index.php');
-                    exit;
-                }
-                header('Location: ./commerce/pages/index.php');
-                exit;
             } else {
-                register_failed_login($identifier);
-                $errors[] = 'Credenciais inválidas. Verifique usuário e senha.';
+                $retryAfter = consume_login_rate_limit(get_client_ip());
+                if ($retryAfter > 0) {
+                    http_response_code(429);
+                    header('Retry-After: ' . $retryAfter);
+                    $errors[] = 'Muitas tentativas deste endereço. Aguarde ' . $retryAfter . ' segundos e tente novamente.';
+                } elseif (login_attempt($identifier, $password)) {
+                    $roles = get_user_roles();
+                    if (in_array('seller', $roles, true) || in_array('admin', $roles, true)) {
+                        header('Location: ./admin/pages/index.php');
+                        exit;
+                    }
+                    header('Location: ./commerce/pages/index.php');
+                    exit;
+                } else {
+                    $errors[] = 'Credenciais inválidas. Verifique usuário e senha.';
+                }
             }
         } elseif ($action === 'register') {
             $name = trim((string)($_POST['name'] ?? ''));
@@ -70,7 +73,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!register_user($name, $email, $password, $accountType, $addressData)) {
                         $errors[] = 'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.';
                     } elseif (login_attempt($email, $password)) {
-                        clear_failed_login($email);
                         header('Location: ./commerce/pages/index.php');
                         exit;
                     }
@@ -93,7 +95,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     if (!register_user($name, $email, $password, $accountType, $addressData)) {
                         $errors[] = 'Não foi possível concluir o cadastro. Verifique os dados e tente novamente.';
                     } elseif (login_attempt($email, $password)) {
-                        clear_failed_login($email);
                         header('Location: ./admin/pages/index.php');
                         exit;
                     }
