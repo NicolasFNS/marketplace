@@ -21,13 +21,13 @@ Marketplace educacional em PHP e MySQL, com catálogo, contas de comprador e ven
 
    ```bash
    mysql -u SEU_USUARIO -p < banco/set2.sql
-   mysql -u SEU_USUARIO -p marketplace < banco/migration_add_principal.sql
-   mysql -u SEU_USUARIO -p marketplace < banco/migration_normalize_principal.sql
-   mysql -u SEU_USUARIO -p marketplace < banco/migration_store_checkout.sql
-   mysql -u SEU_USUARIO -p marketplace < banco/migration_login_rate_limits.sql
+   mysql -u SEU_USUARIO -p marketplace < banco/migration-add-principal.sql
+   mysql -u SEU_USUARIO -p marketplace < banco/migration-normalize-principal.sql
+   mysql -u SEU_USUARIO -p marketplace < banco/migration-store-checkout.sql
+   mysql -u SEU_USUARIO -p marketplace < banco/migration-login-rate-limits.sql
    ```
 
-   Cada migration deve ser aplicada **uma única vez** em cada banco. Para um banco existente, aplique `migration_login_rate_limits.sql`; a inicialização do Docker só executa os scripts automaticamente quando cria um volume de banco novo.
+   Cada migration deve ser aplicada **uma única vez** em cada banco. Para um banco existente, aplique `migration-login-rate-limits.sql`; a inicialização do Docker só executa os scripts automaticamente quando cria um volume de banco novo.
 
 4. Inicie o servidor PHP:
 
@@ -51,7 +51,7 @@ Marketplace educacional em PHP e MySQL, com catálogo, contas de comprador e ven
 
 - O pedido e o pagamento ficam com status **pendente**. Não há cobrança real, integração com gateway, cálculo de frete ou integração com transportadora.
 - As imagens ficam em `public/admin/images/products/`. Em hospedagens com disco efêmero, como uma implantação Railway sem volume persistente ou armazenamento de objetos, uploads podem desaparecer após uma nova implantação.
-- O checkout usa as tabelas existentes e as colunas adicionadas por `migration_store_checkout.sql`. Aplique-a no banco de produção antes de usar o carrinho e finalizar pedidos.
+- O checkout usa as tabelas existentes e as colunas adicionadas por `migration-store-checkout.sql`. Aplique-a no banco de produção antes de usar o carrinho e finalizar pedidos.
 - O Railway termina o TLS na borda, provisiona/renova o certificado e documenta `X-Real-IP` como o IP de origem do cliente. Quando `RAILWAY_PUBLIC_DOMAIN` está definido, o limitador usa esse cabeçalho; em outros provedores, configure `TRUSTED_PROXY_IPS` apenas com as faixas reais do proxy e valide o cabeçalho encaminhado.
 - A documentação pública da Railway não indica que impressões JA3/JA4 sejam encaminhadas à aplicação. O WAF oferece Under Attack Mode para incidentes ativos; ele apresenta uma verificação de navegador aos visitantes e pode bloquear tráfego não-browser, então não deve ficar ativado sem avaliar o impacto. Consulte as regras de borda e os recursos disponíveis no plano antes de configurar desafios.
 - Ajuste `LOGIN_RATE_LIMIT_MAX` e `LOGIN_RATE_LIMIT_WINDOW` conforme o tráfego e a existência de usuários atrás de IPs compartilhados.

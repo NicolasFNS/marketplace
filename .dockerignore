@@ -1,12 +1,10 @@
-.git
-vendor
+.git*
+vendor/
 .env
-config/.env
-logs/*.log
+logs/
 *.mwb
 *.mwb.bak
-/vendor/
-ProjetoWeb/vendor/
-ProjetoWeb/config/.env
 *.log
 *.cache
+.repomix/
+repomix-output.xmlmarketbundle.xml

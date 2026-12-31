@@ -22,7 +22,7 @@ async function exibirDetalhesProduto() {
 
     let userEmail = null;
     try {
-        const response = await fetch('../controller/buyerAuth.php?auth=1', {
+        const response = await fetch('../controller/buyer-auth.php?auth=1', {
             credentials: 'same-origin'
         });
 
@@ -114,7 +114,7 @@ async function exibirDetalhesProduto() {
                 throw new Error('Token CSRF vazio');
             }
 
-            const addressResponse = await fetch('../../addresses/api/ManageAddresses.php', {
+            const addressResponse = await fetch('../../addresses/api/manage-addresses.php', {
                 method: 'POST',
                 credentials: 'same-origin',
                 headers: {

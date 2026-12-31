@@ -15,7 +15,7 @@ $roleDisplay = implode(', ', array_map('ucfirst', $userRoles));
     <title>Painel Administrativo</title>
     <link rel="stylesheet" href="../../assets/css/crud.css">
     <link rel="stylesheet" href="../assets/css/index.css">
-    <script src="../assets/js/ProductCrud.js" defer></script>
+    <script src="../assets/js/product-crud.js" defer></script>
 </head>
 <body class="crud-page">
     <a class="skip-link" href="#main">Pular para o conteúdo</a>

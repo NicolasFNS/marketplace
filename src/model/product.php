@@ -306,7 +306,7 @@ function product_delete(mysqli $conn, int $productId, int $userId, bool $isAdmin
         $safeName,
         $clientIp
     );
-    $logPath = dirname(__DIR__, 2) . '/logs/produto_auditoria.log';
+    $logPath = dirname(__DIR__, 2) . '/logs/produto-auditoria.log';
     if (file_put_contents($logPath, $entry, FILE_APPEND | LOCK_EX) === false) {
         error_log('Falha ao registrar auditoria da exclusão do produto ID ' . $productId);
     }

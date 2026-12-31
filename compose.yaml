@@ -35,9 +35,10 @@ services:
     volumes:
       - mysql_data:/var/lib/mysql
       - ./banco/set2.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
-      - ./banco/migration_add_principal.sql:/docker-entrypoint-initdb.d/02-migration-add-principal.sql:ro
-      - ./banco/migration_normalize_principal.sql:/docker-entrypoint-initdb.d/03-migration-normalize-principal.sql:ro
-      - ./banco/migration_login_rate_limits.sql:/docker-entrypoint-initdb.d/04-migration-login-rate-limits.sql:ro
+      - ./banco/migration-add-principal.sql:/docker-entrypoint-initdb.d/02-migration-add-principal.sql:ro
+      - ./banco/migration-normalize-principal.sql:/docker-entrypoint-initdb.d/03-migration-normalize-principal.sql:ro
+      - ./banco/migration-login-rate-limits.sql:/docker-entrypoint-initdb.d/04-migration-login-rate-limits.sql:ro
+      - ./banco/migration-store-checkout.sql:/docker-entrypoint-initdb.d/05-migration-store-checkout.sql:ro
 
     healthcheck:
       test:

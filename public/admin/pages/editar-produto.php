@@ -45,7 +45,7 @@ $conn->close();
 <body class="crud-page">
 <main class="crud-container">
     <h1>Editar Produto</h1>
-    <form class="form" action="../controller/AtualizarProduto.php" method="POST" enctype="multipart/form-data">
+    <form class="form" action="../controller/atualizar-produto.php" method="POST" enctype="multipart/form-data">
 
         <input type="hidden" name="produto_id" value="<?= htmlspecialchars($produto['id']) ?>">
         <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrf) ?>">

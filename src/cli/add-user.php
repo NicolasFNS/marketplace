@@ -3,16 +3,16 @@ require_once __DIR__ . '/../model/conecta.php';
 require_once __DIR__ . '/../model/auth.php';
 
 // Script para adicionar múltiplos usuários com diferentes roles
-// Use: php add_user.php "nome" "email" "senha" "role"
-// Exemplo: php add_user.php "Admin 2" "admin2@local" "senha123" "admin"
-// Exemplo: php add_user.php "Vendedor 1" "vendedor1@local" "pass123" "seller"
+// Use: php add-user.php "nome" "email" "senha" "role"
+// Exemplo: php add-user.php "Admin 2" "admin2@local" "senha123" "admin"
+// Exemplo: php add-user.php "Vendedor 1" "vendedor1@local" "pass123" "seller"
 
 if ($argc < 5) {
-    echo "Uso: php add_user.php <nome> <email> <senha> <role>\n";
+    echo "Uso: php add-user.php <nome> <email> <senha> <role>\n";
     echo "Roles disponíveis: admin, seller, buyer\n";
     echo "\nExemplo:\n";
-    echo "  php add_user.php \"Admin 2\" \"admin2@local\" \"senha123\" \"admin\"\n";
-    echo "  php add_user.php \"Vendedor 1\" \"vendedor1@local\" \"pass123\" \"seller\"\n";
+    echo "  php add-user.php \"Admin 2\" \"admin2@local\" \"senha123\" \"admin\"\n";
+    echo "  php add-user.php \"Vendedor 1\" \"vendedor1@local\" \"pass123\" \"seller\"\n";
     exit;
 }
 

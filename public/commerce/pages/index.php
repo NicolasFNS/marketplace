@@ -12,7 +12,7 @@ include __DIR__ . '/../partials/store-header.php';
     <link rel="stylesheet" href="../assets/store.css">
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js" defer></script>
-    <script src="../view/modules/Map.js" defer></script>
+    <script src="../view/modules/map.js" defer></script>
     <script src="../assets/store-api.js" defer></script>
     <script src="../assets/store.js" defer></script>
 </head>

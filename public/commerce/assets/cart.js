@@ -44,7 +44,7 @@ function renderCart(cart) {
 }
 
 async function loadAddresses() {
-    const data = await fetch('../../addresses/api/ManageAddresses.php', {
+    const data = await fetch('../../addresses/api/manage-addresses.php', {
         method: 'POST',
         credentials: 'same-origin',
         headers: { 'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8' },

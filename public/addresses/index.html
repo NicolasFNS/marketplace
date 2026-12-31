@@ -6,7 +6,7 @@
     <title>Meus Endereços</title>
     <link rel="stylesheet" href="../assets/css/crud.css">
     <link rel="stylesheet" href="assets/addresses.css">
-    <script src="assets/Addresses.js" defer></script>
+    <script src="assets/addresses.js?v=3" defer></script>
 </head>
 <body class="crud-page">
     <a class="skip-link" href="#main">Pular para o conteúdo</a>
@@ -17,7 +17,7 @@
             <a id="address-back-link" href="#" class="back-link">← Voltar</a>
         </div>
 
-        <button class="add-btn" type="button" onclick="openModal('new')">+ Adicionar Endereço</button>
+        <button id="address-add-button" class="add-btn" type="button">+ Adicionar Endereço</button>
 
         <div id="alert" class="alert" role="status" aria-live="polite"></div>
 
@@ -30,7 +30,7 @@
         <div class="modal-content" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div class="modal-header">
                 <h2 id="modal-title">Novo Endereço</h2>
-                <button class="modal-close" type="button" aria-label="Fechar" onclick="closeModal()">&times;</button>
+                <button id="modal-close-button" class="modal-close" type="button" aria-label="Fechar">&times;</button>
             </div>
             <form id="address-form">
                 <input type="hidden" id="csrf_token">
@@ -74,7 +74,7 @@
 
                 <div class="form-actions">
                     <button type="submit" class="btn btn-submit">Salvar</button>
-                    <button type="button" class="btn btn-cancel" onclick="closeModal()">Cancelar</button>
+                    <button id="modal-cancel-button" type="button" class="btn btn-cancel">Cancelar</button>
                 </div>
             </form>
         </div>

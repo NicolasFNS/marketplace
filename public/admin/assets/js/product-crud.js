@@ -5,11 +5,11 @@ const alertBox = document.getElementById('alert');
 const csrfToken = productForm.elements.csrf_token.value;
 
 const productApi = {
-    list: '../model/ListarProduto.php',
+    list: '../model/listar-produto.php',
     categories: '../../commerce/api/store.php?action=categories',
-    create: '../controller/SalvarProduto.php',
-    update: '../controller/AtualizarProduto.php',
-    remove: '../controller/ExcluirProduto.php'
+    create: '../controller/salvar-produto.php',
+    update: '../controller/atualizar-produto.php',
+    remove: '../controller/excluir-produto.php'
 };
 
 async function loadCategories() {
