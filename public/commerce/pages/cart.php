@@ -22,7 +22,7 @@ include __DIR__ . '/../partials/store-header.php';
             <p>Revise os itens antes de continuar.</p>
         </div>
         <div id="cart-notice" class="notice" role="status" aria-live="polite">Carregando carrinho…</div>
-        <div class="cart-layout">
+        <div class="cart-layout" id="cart-layout">
             <section id="cart-items" class="cart-items" aria-label="Itens no carrinho"></section>
             <aside class="checkout-panel" id="checkout-panel" aria-labelledby="checkout-title" hidden>
                 <h2 id="checkout-title">Finalizar pedido</h2>

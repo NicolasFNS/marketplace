@@ -453,7 +453,10 @@ button:disabled { cursor: not-allowed; opacity: .58; }
 .subtle-link:hover { color: var(--accent); }
 
 .cart-layout { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(300px, .75fr); gap: 1.2rem; align-items: start; }
+.cart-layout.is-empty { grid-template-columns: 1fr; }
 .cart-items { display: grid; gap: .8rem; }
+.cart-items.is-empty { place-items: center; }
+.cart-empty-button { width: min(360px, 100%); }
 .cart-item {
     display: grid;
     grid-template-columns: 90px minmax(0, 1fr) 120px auto;

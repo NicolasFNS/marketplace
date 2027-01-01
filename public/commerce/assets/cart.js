@@ -1,5 +1,6 @@
 const cartNotice = document.getElementById('cart-notice');
 const cartItems = document.getElementById('cart-items');
+const cartLayout = document.getElementById('cart-layout');
 const checkoutPanel = document.getElementById('checkout-panel');
 const checkoutTotal = document.getElementById('checkout-total');
 let csrfToken;
@@ -14,16 +15,20 @@ function renderCart(cart) {
     cartItems.replaceChildren();
     const items = cart.items || [];
     if (!items.length) {
+        cartLayout.classList.add('is-empty');
+        cartItems.classList.add('is-empty');
         checkoutPanel.hidden = true;
         setCartNotice('Seu carrinho está vazio. Explore o catálogo para adicionar produtos.', 'empty');
         const explore = document.createElement('a');
-        explore.className = 'button button-primary';
+        explore.className = 'button button-primary cart-empty-button';
         explore.href = './index.php#catalogo';
         explore.textContent = 'Explorar produtos';
         cartItems.replaceChildren(explore);
         return;
     }
 
+    cartLayout.classList.remove('is-empty');
+    cartItems.classList.remove('is-empty');
     setCartNotice('');
     checkoutPanel.hidden = false;
     checkoutTotal.textContent = StoreClient.currency(cart.subtotal);
