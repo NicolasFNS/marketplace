@@ -28,40 +28,114 @@ async function loadProductDetail() {
             }
         }
         const loginUrl = '../../login.php';
-        detail.innerHTML = `
-            <div class="detail-image">
-                ${image ? `<img src="${StoreClient.escape(image)}" alt="${StoreClient.escape(product.name)}">` : '<span class="image-placeholder" aria-hidden="true">V.</span>'}
-            </div>
-            <div class="detail-copy">
-                <p class="eyebrow">${StoreClient.escape(product.category)}</p>
-                <h1>${StoreClient.escape(product.name)}</h1>
-                <p class="detail-seller">Vendido por ${StoreClient.escape(product.seller || 'Vendedor independente')}</p>
-                <p class="detail-price">${StoreClient.currency(product.price)}</p>
-                <p class="detail-stock">${product.stock > 0 ? `${product.stock} unidade(s) disponíveis` : 'Produto sem estoque'}</p>
-                <p class="detail-description">${StoreClient.escape(product.description)}</p>
-                <div class="detail-actions">
-                    <label for="detail-quantity">Quantidade</label>
-                    <input id="detail-quantity" type="number" min="1" max="${product.stock}" value="1" ${product.stock < 1 ? 'disabled' : ''}>
-                    <button class="button button-primary" id="detail-add" type="button" ${product.stock < 1 ? 'disabled' : ''}>Adicionar ao carrinho</button>
-                </div>
-                <p id="detail-message" class="inline-message" role="status" aria-live="polite"></p>
-                <section class="seller-contact" aria-labelledby="seller-contact-title">
-                    <h2 id="seller-contact-title">Fale com o vendedor</h2>
-                    ${product.can_contact_seller && product.seller_email ? `
-                        <form id="seller-contact-form" class="seller-contact-form">
-                            <label for="seller-message">Sua mensagem</label>
-                            <textarea id="seller-message" name="message" maxlength="2000" required></textarea>
-                            <p id="seller-contact-status" class="inline-message" role="status" aria-live="polite">${StoreClient.escape(contactLoadError)}</p>
-                            <button class="button button-outline" id="seller-contact-submit" type="submit">Enviar mensagem por e-mail</button>
-                        </form>
-                    ` : product.can_contact_seller ? `
-                        <p class="inline-message error">Este vendedor não tem um e-mail de contato disponível.</p>
-                    ` : `
-                        <p>Entre como comprador para enviar uma mensagem sobre este produto.</p>
-                        <a class="button button-outline" href="${StoreClient.escape(loginUrl)}">Entrar na conta</a>
-                    `}
-                </section>
-            </div>`;
+        const imageContainer = document.createElement('div');
+        imageContainer.className = 'detail-image';
+        if (image) {
+            const productImage = document.createElement('img');
+            productImage.src = image;
+            productImage.alt = product.name || '';
+            imageContainer.append(productImage);
+        } else {
+            const placeholder = document.createElement('span');
+            placeholder.className = 'image-placeholder';
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.textContent = 'V.';
+            imageContainer.append(placeholder);
+        }
+        const copy = document.createElement('div');
+        copy.className = 'detail-copy';
+        const category = document.createElement('p');
+        category.className = 'eyebrow';
+        category.textContent = product.category;
+        const title = document.createElement('h1');
+        title.textContent = product.name;
+        const seller = document.createElement('p');
+        seller.className = 'detail-seller';
+        seller.textContent = `Vendido por ${product.seller || 'Vendedor independente'}`;
+        const price = document.createElement('p');
+        price.className = 'detail-price';
+        price.textContent = StoreClient.currency(product.price);
+        const stock = document.createElement('p');
+        stock.className = 'detail-stock';
+        stock.textContent = product.stock > 0 ? `${product.stock} unidade(s) disponíveis` : 'Produto sem estoque';
+        const description = document.createElement('p');
+        description.className = 'detail-description';
+        description.textContent = product.description;
+
+        const actions = document.createElement('div');
+        actions.className = 'detail-actions';
+        const quantityLabel = document.createElement('label');
+        quantityLabel.htmlFor = 'detail-quantity';
+        quantityLabel.textContent = 'Quantidade';
+        const quantityInput = document.createElement('input');
+        quantityInput.id = 'detail-quantity';
+        quantityInput.type = 'number';
+        quantityInput.min = '1';
+        quantityInput.max = String(product.stock);
+        quantityInput.value = '1';
+        quantityInput.disabled = product.stock < 1;
+        const addButton = document.createElement('button');
+        addButton.className = 'button button-primary';
+        addButton.id = 'detail-add';
+        addButton.type = 'button';
+        addButton.disabled = product.stock < 1;
+        addButton.textContent = 'Adicionar ao carrinho';
+        actions.append(quantityLabel, quantityInput, addButton);
+
+        const message = document.createElement('p');
+        message.id = 'detail-message';
+        message.className = 'inline-message';
+        message.setAttribute('role', 'status');
+        message.setAttribute('aria-live', 'polite');
+
+        const sellerContact = document.createElement('section');
+        sellerContact.className = 'seller-contact';
+        sellerContact.setAttribute('aria-labelledby', 'seller-contact-title');
+        const contactTitle = document.createElement('h2');
+        contactTitle.id = 'seller-contact-title';
+        contactTitle.textContent = 'Fale com o vendedor';
+        sellerContact.append(contactTitle);
+        if (product.can_contact_seller && product.seller_email) {
+            const form = document.createElement('form');
+            form.id = 'seller-contact-form';
+            form.className = 'seller-contact-form';
+            const label = document.createElement('label');
+            label.htmlFor = 'seller-message';
+            label.textContent = 'Sua mensagem';
+            const textarea = document.createElement('textarea');
+            textarea.id = 'seller-message';
+            textarea.name = 'message';
+            textarea.maxLength = 2000;
+            textarea.required = true;
+            const status = document.createElement('p');
+            status.id = 'seller-contact-status';
+            status.className = 'inline-message';
+            status.setAttribute('role', 'status');
+            status.setAttribute('aria-live', 'polite');
+            status.textContent = contactLoadError;
+            const submit = document.createElement('button');
+            submit.className = 'button button-outline';
+            submit.id = 'seller-contact-submit';
+            submit.type = 'submit';
+            submit.textContent = 'Enviar mensagem por e-mail';
+            form.append(label, textarea, status, submit);
+            sellerContact.append(form);
+        } else if (product.can_contact_seller) {
+            const unavailable = document.createElement('p');
+            unavailable.className = 'inline-message error';
+            unavailable.textContent = 'Este vendedor não tem um e-mail de contato disponível.';
+            sellerContact.append(unavailable);
+        } else {
+            const loginMessage = document.createElement('p');
+            loginMessage.textContent = 'Entre como comprador para enviar uma mensagem sobre este produto.';
+            const loginLink = document.createElement('a');
+            loginLink.className = 'button button-outline';
+            loginLink.href = loginUrl;
+            loginLink.textContent = 'Entrar na conta';
+            sellerContact.append(loginMessage, loginLink);
+        }
+        copy.append(category, title, seller, price, stock, description, actions, message, sellerContact);
+        detail.replaceChildren(imageContainer, copy);
         detail.hidden = false;
         detailStatus.hidden = true;
 

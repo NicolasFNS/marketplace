@@ -50,44 +50,92 @@ async function request(url, options = {}) {
 }
 
 async function loadProducts() {
-    productList.innerHTML = '<div class="loading">Carregando produtos...</div>';
+    const loading = document.createElement('div');
+    loading.className = 'loading';
+    loading.textContent = 'Carregando produtos...';
+    productList.replaceChildren(loading);
     try {
         const data = await request(productApi.list);
         renderProducts(data.products || []);
     } catch (error) {
-        productList.innerHTML = '<p class="empty-state">Não foi possível carregar os produtos.</p>';
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        empty.textContent = 'Não foi possível carregar os produtos.';
+        productList.replaceChildren(empty);
         showAlert(error.message, 'error');
     }
 }
 
 function renderProducts(products) {
     if (products.length === 0) {
-        productList.innerHTML = '<p class="empty-state">Nenhum produto cadastrado.</p>';
+        const empty = document.createElement('p');
+        empty.className = 'empty-state';
+        empty.textContent = 'Nenhum produto cadastrado.';
+        productList.replaceChildren(empty);
         return;
     }
 
-    productList.innerHTML = products.map(product => `
-        <article class="product-card">
-            <div class="product-image">
-                ${product.imagem ? `<img src="${escapeHtml(product.imagem)}" alt="${escapeHtml(product.nome)}">` : '<span>Sem imagem</span>'}
-            </div>
-            <div class="product-content">
-                <div class="product-heading">
-                    <h2>${escapeHtml(product.nome)}</h2>
-                    <span class="status-badge status-${escapeHtml(product.status)}">${escapeHtml(product.status)}</span>
-                </div>
-                <p class="product-description">${escapeHtml(product.descricao)}</p>
-                <div class="product-meta">
-                    <strong>R$ ${Number(product.preco).toFixed(2)}</strong>
-                    <span>Estoque: ${escapeHtml(product.estoque)}</span>
-                </div>
-                <div class="product-actions">
-                    <button class="btn btn-edit" type="button" data-action="edit" data-id="${product.id}">Editar</button>
-                    <button class="btn btn-delete" type="button" data-action="delete" data-id="${product.id}">Excluir</button>
-                </div>
-            </div>
-        </article>
-    `).join('');
+    const fragment = document.createDocumentFragment();
+    products.forEach(product => {
+        const card = document.createElement('article');
+        card.className = 'product-card';
+
+        const imageContainer = document.createElement('div');
+        imageContainer.className = 'product-image';
+        if (product.imagem) {
+            const image = document.createElement('img');
+            image.src = product.imagem;
+            image.alt = product.nome || '';
+            imageContainer.append(image);
+        } else {
+            const placeholder = document.createElement('span');
+            placeholder.textContent = 'Sem imagem';
+            imageContainer.append(placeholder);
+        }
+
+        const content = document.createElement('div');
+        content.className = 'product-content';
+        const heading = document.createElement('div');
+        heading.className = 'product-heading';
+        const title = document.createElement('h2');
+        title.textContent = product.nome || '';
+        const status = document.createElement('span');
+        status.className = `status-badge status-${product.status}`;
+        status.textContent = product.status || '';
+        heading.append(title, status);
+
+        const description = document.createElement('p');
+        description.className = 'product-description';
+        description.textContent = product.descricao || '';
+        const meta = document.createElement('div');
+        meta.className = 'product-meta';
+        const price = document.createElement('strong');
+        price.textContent = `R$ ${Number(product.preco).toFixed(2)}`;
+        const stock = document.createElement('span');
+        stock.textContent = `Estoque: ${product.estoque}`;
+        meta.append(price, stock);
+
+        const actions = document.createElement('div');
+        actions.className = 'product-actions';
+        const edit = document.createElement('button');
+        edit.className = 'btn btn-edit';
+        edit.type = 'button';
+        edit.dataset.action = 'edit';
+        edit.dataset.id = String(product.id);
+        edit.textContent = 'Editar';
+        const remove = document.createElement('button');
+        remove.className = 'btn btn-delete';
+        remove.type = 'button';
+        remove.dataset.action = 'delete';
+        remove.dataset.id = String(product.id);
+        remove.textContent = 'Excluir';
+        actions.append(edit, remove);
+
+        content.append(heading, description, meta, actions);
+        card.append(imageContainer, content);
+        fragment.append(card);
+    });
+    productList.replaceChildren(fragment);
 }
 
 function openModal(product = null) {

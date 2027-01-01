@@ -16,7 +16,11 @@ function renderCart(cart) {
     if (!items.length) {
         checkoutPanel.hidden = true;
         setCartNotice('Seu carrinho está vazio. Explore o catálogo para adicionar produtos.', 'empty');
-        cartItems.innerHTML = '<a class="button button-primary" href="./index.php#catalogo">Explorar produtos</a>';
+        const explore = document.createElement('a');
+        explore.className = 'button button-primary';
+        explore.href = './index.php#catalogo';
+        explore.textContent = 'Explorar produtos';
+        cartItems.replaceChildren(explore);
         return;
     }
 
@@ -26,19 +30,45 @@ function renderCart(cart) {
     items.forEach(item => {
         const row = document.createElement('article');
         row.className = 'cart-item';
-        row.innerHTML = `
-            <div class="cart-item-image">
-                ${item.image ? `<img src="${StoreClient.escape(item.image)}" alt="">` : '<span class="image-placeholder" aria-hidden="true">V.</span>'}
-            </div>
-            <div class="cart-item-info">
-                <h2>${StoreClient.escape(item.name)}</h2>
-                <p>${StoreClient.currency(item.price)} cada · ${item.stock} em estoque</p>
-                <strong>${StoreClient.currency(item.line_total)}</strong>
-            </div>
-            <label class="quantity-control">Quantidade
-                <input type="number" min="1" max="${item.stock}" value="${item.quantity}" data-quantity="${item.product_id}" aria-label="Quantidade de ${StoreClient.escape(item.name)}">
-            </label>
-            <button type="button" class="text-button" data-remove="${item.product_id}">Remover</button>`;
+        const imageContainer = document.createElement('div');
+        imageContainer.className = 'cart-item-image';
+        if (item.image) {
+            const image = document.createElement('img');
+            image.src = item.image;
+            image.alt = '';
+            imageContainer.append(image);
+        } else {
+            const placeholder = document.createElement('span');
+            placeholder.className = 'image-placeholder';
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.textContent = 'V.';
+            imageContainer.append(placeholder);
+        }
+        const info = document.createElement('div');
+        info.className = 'cart-item-info';
+        const title = document.createElement('h2');
+        title.textContent = item.name || '';
+        const price = document.createElement('p');
+        price.textContent = `${StoreClient.currency(item.price)} cada · ${item.stock} em estoque`;
+        const lineTotal = document.createElement('strong');
+        lineTotal.textContent = StoreClient.currency(item.line_total);
+        info.append(title, price, lineTotal);
+        const quantityLabel = document.createElement('label');
+        quantityLabel.className = 'quantity-control';
+        quantityLabel.append(document.createTextNode('Quantidade'));
+        const quantity = document.createElement('input');
+        quantity.type = 'number';
+        quantity.min = '1';
+        quantity.max = String(item.stock);
+        quantity.value = String(item.quantity);
+        quantity.dataset.quantity = String(item.product_id);
+        quantityLabel.append(quantity);
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.className = 'text-button';
+        remove.dataset.remove = String(item.product_id);
+        remove.textContent = 'Remover';
+        row.append(imageContainer, info, quantityLabel, remove);
         cartItems.append(row);
     });
 }
@@ -78,7 +108,11 @@ async function loadCart() {
     } catch (error) {
         if (error.status === 401) {
             setCartNotice('Entre na sua conta de comprador para ver o carrinho.', 'error');
-            cartItems.innerHTML = '<a class="button button-primary" href="../../login.php">Entrar</a>';
+            const login = document.createElement('a');
+            login.className = 'button button-primary';
+            login.href = '../../login.php';
+            login.textContent = 'Entrar';
+            cartItems.replaceChildren(login);
             return;
         }
         setCartNotice(error.message || 'Não foi possível carregar o carrinho.', 'error');

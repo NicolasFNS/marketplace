@@ -42,24 +42,64 @@ function renderProducts(products) {
     products.forEach(product => {
         const card = document.createElement('article');
         card.className = 'product-card';
-        const imageMarkup = product.image
-            ? `<img src="${StoreClient.escape(product.image)}" alt="" loading="lazy">`
-            : '<span class="image-placeholder" aria-hidden="true">V.</span>';
-        card.innerHTML = `
-            <a class="product-card-link" href="./product.php?id=${product.id}" aria-label="Ver ${StoreClient.escape(product.name)}">
-                <div class="product-image">${imageMarkup}<span class="product-category">${StoreClient.escape(product.category)}</span></div>
-                <div class="product-card-body">
-                    <p class="product-seller">${StoreClient.escape(product.seller || 'Vendedor independente')}</p>
-                    <h3>${StoreClient.escape(product.name)}</h3>
-                    <p class="product-description">${StoreClient.escape(product.description)}</p>
-                    <p class="product-price">${StoreClient.currency(product.price)}</p>
-                    <p class="stock-note">${product.stock > 0 ? `${product.stock} disponível(is)` : 'Sem estoque'}</p>
-                </div>
-            </a>
-            <div class="product-card-actions">
-                <a class="button button-outline button-small" href="./product.php?id=${product.id}">Ver detalhes</a>
-                <button class="button button-primary button-small" type="button" data-add="${product.id}" ${product.stock < 1 ? 'disabled' : ''}>Adicionar</button>
-            </div>`;
+        const link = document.createElement('a');
+        link.className = 'product-card-link';
+        link.href = `./product.php?id=${encodeURIComponent(product.id)}`;
+        link.setAttribute('aria-label', `Ver ${product.name}`);
+
+        const imageContainer = document.createElement('div');
+        imageContainer.className = 'product-image';
+        if (product.image) {
+            const image = document.createElement('img');
+            image.src = product.image;
+            image.alt = '';
+            image.loading = 'lazy';
+            imageContainer.append(image);
+        } else {
+            const placeholder = document.createElement('span');
+            placeholder.className = 'image-placeholder';
+            placeholder.setAttribute('aria-hidden', 'true');
+            placeholder.textContent = 'V.';
+            imageContainer.append(placeholder);
+        }
+        const category = document.createElement('span');
+        category.className = 'product-category';
+        category.textContent = product.category;
+        imageContainer.append(category);
+
+        const body = document.createElement('div');
+        body.className = 'product-card-body';
+        const seller = document.createElement('p');
+        seller.className = 'product-seller';
+        seller.textContent = product.seller || 'Vendedor independente';
+        const title = document.createElement('h3');
+        title.textContent = product.name;
+        const description = document.createElement('p');
+        description.className = 'product-description';
+        description.textContent = product.description;
+        const price = document.createElement('p');
+        price.className = 'product-price';
+        price.textContent = StoreClient.currency(product.price);
+        const stock = document.createElement('p');
+        stock.className = 'stock-note';
+        stock.textContent = product.stock > 0 ? `${product.stock} disponível(is)` : 'Sem estoque';
+        body.append(seller, title, description, price, stock);
+        link.append(imageContainer, body);
+
+        const actions = document.createElement('div');
+        actions.className = 'product-card-actions';
+        const details = document.createElement('a');
+        details.className = 'button button-outline button-small';
+        details.href = `./product.php?id=${encodeURIComponent(product.id)}`;
+        details.textContent = 'Ver detalhes';
+        const add = document.createElement('button');
+        add.className = 'button button-primary button-small';
+        add.type = 'button';
+        add.dataset.add = String(product.id);
+        add.disabled = product.stock < 1;
+        add.textContent = 'Adicionar';
+        actions.append(details, add);
+        card.append(link, actions);
         grid.append(card);
     });
 }

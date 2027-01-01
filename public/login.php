@@ -40,6 +40,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $password = (string)($_POST['password'] ?? '');
             $accountType = strtolower(trim((string)($_POST['account_type'] ?? '')));
 
+            if (mb_strlen($name) < 2 || mb_strlen($name) > 100) {
+                $errors[] = 'O nome deve ter entre 2 e 100 caracteres.';
+            }
+
             // Campos compartilhados
             $logradouro = trim((string)($_POST['logradouro'] ?? ''));
             $numero = trim((string)($_POST['numero'] ?? ''));
@@ -49,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $estado = strtoupper(trim((string)($_POST['estado'] ?? '')));
             $cep = preg_replace('/\D/', '', (string)($_POST['cep'] ?? ''));
 
-            if ($name === '' || $email === '' || $password === '' || !in_array($accountType, ['buyer', 'seller'], true)) {
+            if ($name === '' || mb_strlen($name) > 100 || mb_strlen($name) < 2 || $email === '' || $password === '' || !in_array($accountType, ['buyer', 'seller'], true)) {
                 $errors[] = 'Preencha todos os campos corretamente.';
             } elseif (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 $errors[] = 'E-mail inválido.';

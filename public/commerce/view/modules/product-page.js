@@ -8,6 +8,16 @@ const enderecosNormais = Array.isArray(produtoSelecionado.enderecos)
         ? [{ id: 0, endereco: produtoSelecionado.entrega.trim() }]
         : []);
 
+function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;',
+    })[character]);
+}
+
 //console.log(produtoSelecionado)
 //console.log(window.EMAILJS_CONFIG);
 
@@ -41,55 +51,90 @@ async function exibirDetalhesProduto() {
     const telefone = produtoSelecionado.numero || 'Não informado';
     const enderecos = enderecosNormais.length > 0 ? enderecosNormais : [];
 
-    // Formatar opções de endereços para o dropdown
-    const enderecosOptions = enderecos.length > 0
-        ? enderecos.map(end => `<option value="${end.id}">${end.endereco}</option>`).join('')
-        : '<option value="">Nenhuma área de entrega cadastrada</option>';
+    const productSection = document.createElement('section');
+    productSection.className = 'detalhes-produto';
+    if (produtoSelecionado.imagem) {
+        const image = document.createElement('img');
+        image.src = produtoSelecionado.imagem;
+        image.alt = produtoSelecionado.nome || '';
+        productSection.append(image);
+    }
+    const title = document.createElement('h1');
+    title.textContent = produtoSelecionado.nome || '';
+    const price = document.createElement('p');
+    price.textContent = `Preço: R$ ${Number(produtoSelecionado.preco).toFixed(2)}`;
+    const description = document.createElement('p');
+    description.textContent = produtoSelecionado.descricao || '';
+    const backLink = document.createElement('a');
+    backLink.href = 'index.php';
+    backLink.className = 'button';
+    backLink.textContent = 'Voltar';
+    productSection.append(title, price, description, backLink);
 
-    const detalhesHTML = `
-        <section class="detalhes-produto">
-            <img src="${produtoSelecionado.imagem}" alt="${produtoSelecionado.nome}">
-            <h1>${produtoSelecionado.nome}</h1>
-            <p>Preço: R$ ${produtoSelecionado.preco}</p>
-            <p>${produtoSelecionado.descricao}</p>
-                    <a href="index.php" class="button">Voltar</a>
-        </section>
+    const additionalSection = document.createElement('section');
+    additionalSection.className = 'info-adicional';
+    const additionalTitle = document.createElement('h2');
+    additionalTitle.textContent = 'Informações Adicionais';
+    const contact = document.createElement('div');
+    contact.className = 'contato';
+    const contactTitle = document.createElement('h3');
+    contactTitle.textContent = 'Contato do Vendedor';
+    const email = document.createElement('p');
+    const emailLabel = document.createElement('span');
+    emailLabel.textContent = 'Email:';
+    email.append(emailLabel, document.createTextNode(` ${vendedorEmail}`));
+    const phone = document.createElement('p');
+    const phoneLabel = document.createElement('span');
+    phoneLabel.textContent = 'Telefone:';
+    phone.append(phoneLabel, document.createTextNode(` ${telefone}`));
+    contact.append(contactTitle, email, phone);
 
-        <section class="info-adicional">
-            <h2>Informações Adicionais</h2>
-
-            <div class="contato">
-                <h3>Contato do Vendedor</h3>
-                <p><span>Email:</span> ${vendedorEmail}</p>
-                <p><span>Telefone:</span> ${telefone}</p>
-                ${userEmail ? `
-                    <form id="contactForm">
-                        <label>Área de Entrega (Endereço do Vendedor):</label>
-                        <select id="enderecoEntrega" name="enderecoEntrega" required ${enderecos.length === 0 ? 'disabled' : ''}>
-                            ${enderecosOptions}
-                        </select>
-                        <br><br>
-
-                        <label>Endereço para Entrega (Seu Endereço):</label>
-                        <select id="enderecoComprador" name="enderecoComprador" required>
-                            <option value="">Carregando seus endereços...</option>
-                        </select>
-                        <br><br>
-
-                        <label>Mensagem para o Vendedor:</label>
-                        <textarea id="compradorMensagem" name="compradorMensagem" required></textarea>
-                        <br>
-                        <button type="submit" class="button">Enviar Email para o Vendedor</button>
-                    </form>
-                ` : `
-                    <p class="login-required">Faça login como comprador para enviar mensagem ao vendedor.</p>
-                    <a href="../pages/index.php" class="button">Ir para login</a>
-                `}
-            </div>
-        </section>
-    `;
-
-    produtoDetalhes.innerHTML = detalhesHTML;
+    if (userEmail) {
+        const form = document.createElement('form');
+        form.id = 'contactForm';
+        const sellerAddressLabel = document.createElement('label');
+        sellerAddressLabel.textContent = 'Área de Entrega (Endereço do Vendedor):';
+        const sellerAddress = document.createElement('select');
+        sellerAddress.id = 'enderecoEntrega';
+        sellerAddress.name = 'enderecoEntrega';
+        sellerAddress.required = true;
+        sellerAddress.disabled = enderecos.length === 0;
+        if (enderecos.length === 0) {
+            sellerAddress.add(new Option('Nenhuma área de entrega cadastrada', ''));
+        } else {
+            enderecos.forEach(endereco => sellerAddress.add(new Option(endereco.endereco, String(endereco.id))));
+        }
+        const buyerAddressLabel = document.createElement('label');
+        buyerAddressLabel.textContent = 'Endereço para Entrega (Seu Endereço):';
+        const buyerAddress = document.createElement('select');
+        buyerAddress.id = 'enderecoComprador';
+        buyerAddress.name = 'enderecoComprador';
+        buyerAddress.required = true;
+        buyerAddress.add(new Option('Carregando seus endereços...', ''));
+        const messageLabel = document.createElement('label');
+        messageLabel.textContent = 'Mensagem para o Vendedor:';
+        const message = document.createElement('textarea');
+        message.id = 'compradorMensagem';
+        message.name = 'compradorMensagem';
+        message.required = true;
+        const submit = document.createElement('button');
+        submit.type = 'submit';
+        submit.className = 'button';
+        submit.textContent = 'Enviar Email para o Vendedor';
+        form.append(sellerAddressLabel, sellerAddress, document.createElement('br'), document.createElement('br'), buyerAddressLabel, buyerAddress, document.createElement('br'), document.createElement('br'), messageLabel, message, document.createElement('br'), submit);
+        contact.append(form);
+    } else {
+        const loginRequired = document.createElement('p');
+        loginRequired.className = 'login-required';
+        loginRequired.textContent = 'Faça login como comprador para enviar mensagem ao vendedor.';
+        const loginLink = document.createElement('a');
+        loginLink.href = '../pages/index.php';
+        loginLink.className = 'button';
+        loginLink.textContent = 'Ir para login';
+        contact.append(loginRequired, loginLink);
+    }
+    additionalSection.append(additionalTitle, contact);
+    produtoDetalhes.replaceChildren(productSection, additionalSection);
 
     const contactForm = document.getElementById('contactForm');
     if (!contactForm) {
@@ -137,18 +182,20 @@ async function exibirDetalhesProduto() {
             const enderecosSelectElement = document.getElementById('enderecoComprador');
 
             if (addresses.length > 0) {
-                enderecosSelectElement.innerHTML = addresses
-                    .map(addr => `<option value="${addr.id}">${addr.logradouro}, ${addr.numero} - ${addr.bairro}, ${addr.cidade}, ${addr.estado}</option>`)
-                    .join('');
+                enderecosSelectElement.replaceChildren();
+                addresses.forEach(addr => {
+                    const text = `${addr.logradouro}, ${addr.numero} - ${addr.bairro}, ${addr.cidade}, ${addr.estado}`;
+                    enderecosSelectElement.add(new Option(text, String(addr.id)));
+                });
             } else {
-                enderecosSelectElement.innerHTML = '<option value="">Você não tem endereços cadastrados. Vá para "Meus Endereços" para adicionar.</option>';
+                enderecosSelectElement.replaceChildren(new Option('Você não tem endereços cadastrados. Vá para "Meus Endereços" para adicionar.', ''));
                 enderecosSelectElement.disabled = true;
             }
         } catch (err) {
             console.error('Erro ao carregar endereços do comprador:', err);
             const enderecosSelectElement = document.getElementById('enderecoComprador');
             if (enderecosSelectElement) {
-                enderecosSelectElement.innerHTML = '<option value="">Não foi possível carregar seus endereços.</option>';
+                enderecosSelectElement.replaceChildren(new Option('Não foi possível carregar seus endereços.', ''));
                 enderecosSelectElement.disabled = true;
             }
         }

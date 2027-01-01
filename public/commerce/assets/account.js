@@ -47,16 +47,38 @@ function renderOrders(orders) {
         container.textContent = 'Você ainda não tem pedidos.';
         return;
     }
-    container.innerHTML = orders.map(order => `
-        <article class="order-card">
-            <div class="order-card-heading">
-                <div><p class="eyebrow">PEDIDO #${order.id}</p><h3>${formatOrderStatus(order.status)}</h3></div>
-                <strong>${StoreClient.currency(order.total)}</strong>
-            </div>
-            <p>${new Date(order.created_at).toLocaleDateString('pt-BR')} · Pagamento ${StoreClient.escape(order.payment_status || 'pendente')}</p>
-            <ul>${order.items.map(item => `<li>${item.quantity} × ${StoreClient.escape(item.name)}</li>`).join('')}</ul>
-            <p class="order-note">Pagamento pendente neste protótipo. Nenhuma cobrança foi processada.</p>
-        </article>`).join('');
+    const fragment = document.createDocumentFragment();
+    orders.forEach(order => {
+        const card = document.createElement('article');
+        card.className = 'order-card';
+        const heading = document.createElement('div');
+        heading.className = 'order-card-heading';
+        const headingInfo = document.createElement('div');
+        const orderNumber = document.createElement('p');
+        orderNumber.className = 'eyebrow';
+        orderNumber.textContent = `PEDIDO #${order.id}`;
+        const status = document.createElement('h3');
+        status.textContent = formatOrderStatus(order.status);
+        headingInfo.append(orderNumber, status);
+        const total = document.createElement('strong');
+        total.textContent = StoreClient.currency(order.total);
+        heading.append(headingInfo, total);
+
+        const details = document.createElement('p');
+        details.textContent = `${new Date(order.created_at).toLocaleDateString('pt-BR')} · Pagamento ${order.payment_status || 'pendente'}`;
+        const items = document.createElement('ul');
+        (order.items || []).forEach(item => {
+            const li = document.createElement('li');
+            li.textContent = `${item.quantity} × ${item.name}`;
+            items.append(li);
+        });
+        const note = document.createElement('p');
+        note.className = 'order-note';
+        note.textContent = 'Pagamento pendente neste protótipo. Nenhuma cobrança foi processada.';
+        card.append(heading, details, items, note);
+        fragment.append(card);
+    });
+    container.replaceChildren(fragment);
 }
 
 profileForm.addEventListener('submit', async event => {
