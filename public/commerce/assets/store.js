@@ -157,7 +157,12 @@ grid.addEventListener('click', async event => {
     } catch (error) {
         button.disabled = false;
         if (error.status === 401) {
-            window.location.href = `../../login.php?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+            const loginUrl = '../../login.php?next='
+                + encodeURIComponent(window.location.pathname + window.location.search);
+            showCatalogStatus('Entre como comprador para adicionar produtos ao carrinho.', 'error');
+            window.setTimeout(() => {
+                window.location.href = loginUrl;
+            }, 800);
             return;
         }
         showCatalogStatus(error.message, 'error');

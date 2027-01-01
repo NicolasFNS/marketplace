@@ -25,15 +25,6 @@ async function loadCategories() {
     }
 }
 
-function escapeHtml(value) {
-    return String(value ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
 function showAlert(message, type) {
     alertBox.textContent = message;
     alertBox.className = `alert ${type} active`;

@@ -18,12 +18,18 @@ function renderCart(cart) {
         cartLayout.classList.add('is-empty');
         cartItems.classList.add('is-empty');
         checkoutPanel.hidden = true;
-        setCartNotice('Seu carrinho está vazio. Explore o catálogo para adicionar produtos.', 'empty');
+        setCartNotice('');
+        const emptyCard = document.createElement('div');
+        emptyCard.className = 'cart-empty-card';
+        const emptyMessage = document.createElement('p');
+        emptyMessage.className = 'cart-empty-message';
+        emptyMessage.textContent = 'Seu carrinho está vazio. Explore o catálogo para adicionar produtos.';
         const explore = document.createElement('a');
         explore.className = 'button button-primary cart-empty-button';
         explore.href = './index.php#catalogo';
         explore.textContent = 'Explorar produtos';
-        cartItems.replaceChildren(explore);
+        emptyCard.append(emptyMessage, explore);
+        cartItems.replaceChildren(emptyCard);
         return;
     }
 
@@ -112,12 +118,22 @@ async function loadCart() {
         await StoreClient.refreshCartCount();
     } catch (error) {
         if (error.status === 401) {
+            cartLayout.classList.add('is-empty');
+            cartItems.classList.add('is-empty');
+            checkoutPanel.hidden = true;
             setCartNotice('Entre na sua conta de comprador para ver o carrinho.', 'error');
+            const loginCard = document.createElement('div');
+            loginCard.className = 'cart-empty-card';
+            const loginMessage = document.createElement('p');
+            loginMessage.className = 'cart-empty-message';
+            loginMessage.textContent = 'Entre na sua conta de comprador para ver o carrinho.';
             const login = document.createElement('a');
             login.className = 'button button-primary';
-            login.href = '../../login.php';
+            login.href = '../../login.php?next='
+                + encodeURIComponent(window.location.pathname + window.location.search);
             login.textContent = 'Entrar';
-            cartItems.replaceChildren(login);
+            loginCard.append(loginMessage, login);
+            cartItems.replaceChildren(loginCard);
             return;
         }
         setCartNotice(error.message || 'Não foi possível carregar o carrinho.', 'error');

@@ -167,35 +167,6 @@ function appendAddressFields(container, addr) {
     });
 }
 
-function escapeHtml(value) {
-    return String(value)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-}
-
-function formatAddressTitle(addr) {
-    const parts = [];
-    if (addr.logradouro) parts.push(addr.logradouro);
-    if (addr.numero) parts.push(addr.numero);
-    if (addr.cidade) parts.push(addr.cidade);
-    return escapeHtml(parts.join(', ') || `Endereço ${addr.id}`);
-}
-
-function formatAddressContent(addr) {
-    const parts = [];
-    if (addr.logradouro) parts.push(`<strong>Rua:</strong> ${escapeHtml(addr.logradouro)}`);
-    if (addr.numero) parts.push(`<strong>Nº:</strong> ${escapeHtml(addr.numero)}`);
-    if (addr.bairro) parts.push(`<strong>Bairro:</strong> ${escapeHtml(addr.bairro)}`);
-    if (addr.complemento) parts.push(`<strong>Complemento:</strong> ${escapeHtml(addr.complemento)}`);
-    if (addr.cidade) parts.push(`<strong>Cidade:</strong> ${escapeHtml(addr.cidade)}`);
-    if (addr.estado) parts.push(`<strong>Estado:</strong> ${escapeHtml(addr.estado)}`);
-    if (addr.cep) parts.push(`<strong>CEP:</strong> ${escapeHtml(addr.cep)}`);
-    return parts.join('<br>') || 'Sem informações';
-}
-
 function openModal(mode, addressId = null, addressData = null) {
     const modal = document.getElementById('modal');
     const form = document.getElementById('address-form');

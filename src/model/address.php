@@ -71,20 +71,6 @@ function get_user_addresses(int $userId, mysqli $conn): array
     return $addresses;
 }
 
-function get_main_address(int $userId, mysqli $conn): ?array
-{
-    $stmt = $conn->prepare('SELECT id, logradouro, numero, bairro, complemento, cidade, estado, cep FROM enderecos WHERE usuario_id = ? AND principal = 1 LIMIT 1');
-    if (!$stmt) {
-        return null;
-    }
-    $stmt->bind_param('i', $userId);
-    $stmt->execute();
-    $result = $stmt->get_result();
-    $address = $result ? $result->fetch_assoc() : null;
-    $stmt->close();
-    return $address;
-}
-
 function update_address(int $addressId, int $userId, array $addressData, mysqli $conn, bool $isSeller = false): bool
 {
     $stmt = $conn->prepare('SELECT usuario_id FROM enderecos WHERE id = ? LIMIT 1');

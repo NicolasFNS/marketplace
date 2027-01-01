@@ -158,6 +158,16 @@ async function loadProductDetail() {
             } catch (error) {
                 message.textContent = error.message;
                 message.className = 'inline-message error';
+                if (error.status === 401) {
+                    const loginUrl = '../../login.php?next='
+                        + encodeURIComponent(window.location.pathname + window.location.search);
+                    message.replaceChildren();
+                    const loginLink = document.createElement('a');
+                    loginLink.className = 'inline-message-link';
+                    loginLink.href = loginUrl;
+                    loginLink.textContent = 'Entre como comprador para adicionar ao carrinho.';
+                    message.append(loginLink);
+                }
             } finally {
                 button.disabled = false;
             }

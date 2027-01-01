@@ -28,6 +28,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         header('Location: ./admin/pages/index.php');
                         exit;
                     }
+                    $next = $_POST['next'] ?? ($_GET['next'] ?? '');
+                    if (is_string($next) && str_starts_with($next, '/')) {
+                        header('Location: ' . $next);
+                        exit;
+                    }
                     header('Location: ./commerce/pages/index.php');
                     exit;
                 } else {
@@ -142,6 +147,9 @@ $csrf = generate_csrf_token();
                 <form method="post" action="">
                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars($csrf); ?>">
                     <input type="hidden" name="action" value="login">
+                    <?php if (is_string($_GET['next'] ?? null) && str_starts_with($_GET['next'], '/')): ?>
+                        <input type="hidden" name="next" value="<?php echo htmlspecialchars($_GET['next']); ?>">
+                    <?php endif; ?>
                     <label for="identifier">Usuário ou e-mail</label>
                     <input id="identifier" type="text" name="identifier" autocomplete="username" required>
                     <label for="login-password">Senha</label>
